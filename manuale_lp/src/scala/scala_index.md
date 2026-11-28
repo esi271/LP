@@ -1,4 +1,4 @@
 - [Overview](./1.md)
 - [Type Hierarchy](./2.md)
 - [Traits](./3.md)
-- [Advance in Object orientation](./3.md)
+- [Advance in Object orientation](./4.md)
