@@ -21,3 +21,4 @@
     - [Overview](./scala/1.md)
     - [Type Hierarchy](./scala/2.md)
     - [Traits](./scala/3.md)
+    - [Advanced object orientation](./scala/4.md)
