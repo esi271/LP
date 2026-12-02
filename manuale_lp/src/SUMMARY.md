@@ -19,6 +19,8 @@
     - [Erlang socket](./erlang/7.md)
 - [Scala](./scala/scala_index.md)
     - [Overview](./scala/1.md)
-    - [Type Hierarchy](./scala/2.md)
-    - [Traits](./scala/3.md)
-    - [Advanced object orientation](./scala/4.md)
+    - [Base in Object orientation](./scala/2.md)
+    - [Types](./scala/3.md)
+    - [Traits](./scala/4.md)
+    - [Advance in Object orientation](./scala/5.md)
+
