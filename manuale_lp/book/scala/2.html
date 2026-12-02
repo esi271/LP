@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a628d26b.js";
+            window.path_to_searchindex_js = "../searchindex-b2880f0b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-193b0401.js"></script>
+        <script src="../toc-f872632a.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,7 +176,8 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="type-hierarchy"><a class="header" href="#type-hierarchy">Type Hierarchy</a></h1>
+                        <h1 id="types"><a class="header" href="#types">Types</a></h1>
+<h2 id="type-hierarchy"><a class="header" href="#type-hierarchy">Type Hierarchy</a></h2>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"><span class="img-wrapper"><img src="./img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"></span></label>
 La gerarchia dei tipi in scala è composta in questo modo</p>
 <ul>
@@ -191,6 +192,21 @@ La gerarchia dei tipi in scala è composta in questo modo</p>
 <ul>
 <li><code>Null</code>, per tutti i reference types. Ha una sola istanza <code>null</code>. Corrisponde al concetto di null del runtime</li>
 <li><code>Nothing</code>, è il sottotipo di tutti, non ha istanze. Usato per definire i tipi in modo sicuro es. <code>List[Nothing]</code></li>
+</ul>
+<h2 id="option"><a class="header" href="#option">Option</a></h2>
+<p><code>Option[T]</code> ha due sottotipi: <code>Some(valore)</code> e <code>None</code>.</p>
+<pre><code class="language-scala">def divide(a: Int, b: Int): Option[Int] =
+  if (b == 0) None else Some(a / b)
+</code></pre>
+<p>Questo permette di integrare in modo pulito funzioni e oggetti, senza passare da <code>null</code>.</p>
+<pre><code class="language-scala">val capitali = Map("Lombardia" -&gt; "Milano", "Liguria" -&gt; "Genova")
+capitali.get("Liguria")                      // Some(Genova)
+capitali.get("Padania")                      // None
+capitali.get("Liguria").get                  // "Genova"
+capitali.get("Padania").getOrElse("Oops!")   // "Oops!"
+</code></pre>
+<ul>
+<li><code>.get</code> su <code>None</code> lancia un’eccezione, <code>getOrElse(default)</code> no</li>
 </ul>
 
                     </main>

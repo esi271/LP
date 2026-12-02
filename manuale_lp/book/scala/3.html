@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a628d26b.js";
+            window.path_to_searchindex_js = "../searchindex-b2880f0b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-193b0401.js"></script>
+        <script src="../toc-f872632a.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,9 +181,7 @@
 espone multiple astrazioni.</p>
 <p>In molti casi le interfacce hanno sempre la stessa funzionalità, in cui parte è ortogonale ai membri della classe principale.
 Il termine <strong>mixin</strong> è usato per queste parti di codice riusabile.</p>
-<pre><code class="language-Scala">package ui
-
-class ButtonWithCallbacks(
+<pre><code class="language-Scala">class ButtonWithCallbacks(
     val label: String,
     val clickedCallbacks: List[() =&gt; Unit]) extends Widget {
 
@@ -206,6 +204,117 @@ class ButtonWithCallbacks(
 <p>La classe <code>ButtonWithCallbacks</code> gestisce sia le animazioni del bottone al momento del click che i callback. Questo viola il principio
 di <em>Single responsibility</em>. Vogliamo separare la logica del bottone (le animazioni) con la logica dei callback, quest’ultima è quella che
 chiamiamo mixin.</p>
+<h2 id="traits-come-mixins"><a class="header" href="#traits-come-mixins">Traits come mixins</a></h2>
+<p>Usiamo i trait per separare la logica dei callback con quella del bottone.</p>
+<p>Il bottone:</p>
+<pre><code class="language-Scala">class Button(val label: String) {
+  def click() = {
+    // Logic to give the appearance of clicking a button...
+  }
+}
+</code></pre>
+<p>Il trait per la logica <em>observer</em></p>
+<pre><code class="language-Scala">trait Subject {
+  type Observer = { def receiveUpdate(subject: Any) }
+
+  private var observers = List[Observer]()
+
+  def addObserver(observer: Observer) = observers = observer :: observers
+
+  def notifyObservers = observers foreach (_.receiveUpdate(this))
+}
+</code></pre>
+<p>Quindi adesso usiamo il nostro trait:</p>
+<pre><code class="language-Scala">class ObservableButton(name: String) extends Button(name) with Subject {
+  override def click() = {
+    super.click()
+    notifyObservers
+  }
+}
+</code></pre>
+<p>Usiamo la keyword <code>with</code> per aggiungere <code>Subject</code> alla classe, viene usato <code>extends</code> se il primo trait/classe parente</p>
+<p>Implementiamo una classe che osserva il bottone</p>
+<pre><code class="language-Scala">class ButtonCountObserver {
+  var count = 0 
+  def receiveUpdate(subject: Any) = count += 1 
+}
+</code></pre>
+<h2 id="stackable-traits"><a class="header" href="#stackable-traits">Stackable Traits</a></h2>
+<p>Introduciamo un altro trait <code>Clickable</code></p>
+<pre><code class="language-Scala">trait Clickable {
+  def click()
+}
+</code></pre>
+<p>Facciamo un refactor al bottone</p>
+<pre><code class="language-Scala">class Button(val label: String) with Clickable {
+  def click() = {
+    // Logic to give the appearance of clicking a button...
+  }
+}
+</code></pre>
+<p>Nell’esempio scorso abbiamo definito <code>ObservableButton</code> facendo un override al click. Noi siamo più interessati ad osservare i click non il bottone,
+quindi:</p>
+<pre><code class="language-Scala">trait ObservableClicks extends Clickable with Subject {
+  abstract override def click() = {
+    super.click()
+    notifyObservers
+  }
+}
+</code></pre>
+<p>Attenzione! a che trait si riferisce <code>super</code> nel metodo <code>click()</code>? A nessuno, <code>Clickable</code> non offre nessuna implementazione a <code>click()</code> e <code>Subject</code>
+non lo ha un membro. <code>click()</code> verrà legato al momento in cui viene istanziata la classe con <code>ObservableClicks</code>.</p>
+<p>Aggiungiamo un nuovo trait: <code>VetoableClicks</code>. In sostanza aggiunge un veto sul pulsante dopo tot click.</p>
+<pre><code class="language-Scala">trait VetoableClicks extends Clickable {
+  val maxAllowed = 1 // default
+  private var count = 0
+
+  abstract override def click() = {
+    if (count &lt; maxAllowed) {
+      count += 1
+      super.click()
+    }
+  }
+}
+</code></pre>
+<p>Testiamo il tutto</p>
+<pre><code class="language-Scala">object ButtonClickableObserverVetoableTest {
+  def main(args: Array[String]) = {
+    val observableButton = new Button("Okay") with ObservableClicks with VetoableClicks
+    val buttonClickCountObserver = new ButtonCountObserver
+    observableButton.addObserver(buttonClickCountObserver)
+
+    for (i &lt;- 1 to 3) observableButton.click()
+
+    printf("The button has been clicked %d times\n", buttonClickCountObserver.count)
+  }
+}
+</code></pre>
+<p>Il lookup dei metodi viene controllato da destra verso sinistra.</p>
+<h2 id="constructing-traits"><a class="header" href="#constructing-traits">Constructing Traits</a></h2>
+<p>I trait non supportano costruttori ausiliari ne una lista di argomenti per il costruttore primario. I trait possono estendere classi e altri tratti.
+Il body di un trait viene eseguito ogni volta che un’istanza che usa il tratto viene creata.</p>
+<pre><code class="language-Scala">trait T1 { println(" in T1: x = " + x); val x=1; println(" in T1: x = " + x) }
+trait T2 { println(" in T2: y = " + y); val y="T2"; println(" in T2: y = " + y) }
+class Base12 {
+  println(" in Base12: b = " + b); val b="Base12"; println(" in Base12: b = "+b)
+}
+class C12 extends Base12 with T1 with T2 {
+  println( " in C12: c = "+c); val c="C12"; println(" in C12: c = "+c)
+}
+println( "Creating C12:" ); new C12; println( "After Creating C12" )
+</code></pre>
+<p>L’output:</p>
+<pre><code>Creating C12: 
+    in Base12: b = null
+    in Base12: b = Base12
+    in T1: x = 0
+    in T1: x = 1
+    in T2: y = null
+    in T2: y = T2
+    in C12: c = null 
+    in C12: c = C12 
+After Creating C12
+</code></pre>
 
                     </main>
 
@@ -215,6 +324,9 @@ chiamiamo mixin.</p>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
+                            <a rel="next prefetch" href="../scala/4.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
 
                         <div style="clear: both"></div>
                     </nav>
@@ -226,6 +338,9 @@ chiamiamo mixin.</p>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
+                    <a rel="next prefetch" href="../scala/4.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
             </nav>
 
         </div>
