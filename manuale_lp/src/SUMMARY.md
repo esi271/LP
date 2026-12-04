@@ -23,4 +23,5 @@
     - [Types](./scala/3.md)
     - [Traits](./scala/4.md)
     - [Advance in Object orientation](./scala/5.md)
+    - [Parser combinators](./scala/7.md)
 
