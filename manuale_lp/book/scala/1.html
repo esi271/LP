@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b2880f0b.js";
+            window.path_to_searchindex_js = "../searchindex-105e4f8f.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-f872632a.js"></script>
+        <script src="../toc-0d38ef1b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -237,43 +237,21 @@ come una variabile anonima a cui assegnamo la stringa passata prima che <code>to
     } 
 }
 </code></pre>
-<h2 id="class-vs-object"><a class="header" href="#class-vs-object"><code>class</code> vs <code>object</code></a></h2>
-<h3 id="class"><a class="header" href="#class"><code>class</code></a></h3>
-<p>Una <code>class</code> è “uno stampo”: descrive come sono fatti gli oggetti e da essa si creano tutte le istanze che si desidera con <code>new</code>. Ogni istanza ha il proprio stato.</p>
-<pre><code class="language-scala">class Counter(start: Int) {        // costruttore primario: i parametri stanno dopo il nome
-    var n = start                  // campo mutabile
-    def inc(): Int = { n += 1; n } // metodo
-}
-
-val a = new Counter(0)
-val b = new Counter(10)            // istanza indipendente da a
-a.inc()                            // 1
-b.inc()                            // 11
-</code></pre>
-<h3 id="object"><a class="header" href="#object"><code>object</code></a></h3>
-<p>Un <code>object</code> è una classe con una sola istanza, già pronta e con un nome.</p>
-<ul>
-<li>Non si usa new e non ha parametri di costruttore.</li>
-<li>Viene creata automaticamente la prima volta che la si usa.</li>
-</ul>
-<pre><code class="language-scala">object Registry {
-    var n = 0
-    def inc(): Int = { n += 1; n }
-}
-
-Registry.inc()   // 1
-Registry.inc()   // 2: è sempre la stessa istanza
-</code></pre>
-<p>Non esistono metodi statici ma <strong>metodi di oggetti singleton</strong>.</p>
 <h2 id="tutto-è-un-oggetto"><a class="header" href="#tutto-è-un-oggetto">Tutto è un oggetto</a></h2>
 <p>Come in Smalltalk, ogni valore è un oggetto e ogni operazione è una chiamata di metodo.</p>
+<blockquote>
+<p>Quindi gli operatori in scala <strong>sono tutti metodi</strong></p>
+</blockquote>
 <pre><code class="language-scala">1.+(2)         // 3
 3.14.+(3)      // 6.140000000000001
 </code></pre>
-<ul>
-<li><code>e1 id e2</code> è la forma abbreviata di <code>e1.id(e2)</code>.</li>
-<li>Gli identificatori sono stringhe alfanumeriche oppure sequenze di simboli.</li>
-</ul>
+<blockquote>
+<p>Quando un metodo ha un solo argomento possiamo togliere sia il punto che le parentesi: <code>e1.op(e2)</code> → <code>e1 op e2</code></p>
+</blockquote>
+<pre><code class="language-scala">1 + 2           // 3
+3.14 + 3        // 6.140000000000001
+</code></pre>
+<p>Possiamo chiamare i metodi anche con caratteri non alfanumerici con qualche eccezione.</p>
 <h2 id="mutabilità-delle-variabili"><a class="header" href="#mutabilità-delle-variabili">Mutabilità delle variabili</a></h2>
 <ul>
 <li><code>val</code>: il riferimento non si può riassegnare.</li>
@@ -284,8 +262,7 @@ val non rende immutabile il contenuto dell’oggetto:</li>
 array = new Array(2)                      // errore: reassignment to val
 array(0) = "Hello"                        // ok: cambia il contenuto
 </code></pre>
-<h2 id="funzioni-e-metodi"><a class="header" href="#funzioni-e-metodi">Funzioni e metodi</a></h2>
-<h3 id="funzione"><a class="header" href="#funzione">Funzione</a></h3>
+<h2 id="funzioni"><a class="header" href="#funzioni">Funzioni</a></h2>
 <p>Una funzione è un valore: un oggetto con un metodo <code>apply</code>. Si può mettere in una variabile, passare come argomento e restituire da un’altra funzione.</p>
 <pre><code class="language-scala">val succ = (x: Int) =&gt; x + 1      // tipo: Int =&gt; Int
 val somma2 = (a: Int, b: Int) =&gt; a + b   // tipo: (Int, Int) =&gt; Int
@@ -326,68 +303,19 @@ def add(n: Int) = (x: Int) =&gt; x + n  // restituisce una funzione (closure)
 val add5 = add(5)
 add5(10)                                  // 15
 </code></pre>
-<h3 id="metodo"><a class="header" href="#metodo">Metodo</a></h3>
-<p>Un metodo si dichiara con <code>def</code> e appartiene a una <code>class</code>, un <code>object</code> o un <code>trait</code>.</p>
-<pre><code class="language-scala">def somma(a: Int, b: Int): Int = a + b
-def saluta(nome: String = "mondo") = "ciao " + nome   // parametro con valore di default
-def id[T](x: T) = x                                    // metodo generico (polimorfo)
-</code></pre>
-<p>Un metodo ha tutte le caratteristiche delle funzioni e in più:</p>
-<ul>
-<li>
-<p>Il tipo di ritorno si scrive dopo i parametri e va scritto nei metodi ricorsivi.</p>
-</li>
-<li>
-<p>Argomenti <strong>nominati</strong> e con <strong>valore di default</strong>:</p>
-<pre><code class="language-scala">def saluta(nome: String = "mondo", ...) = ...
-</code></pre>
-<p><code>nome</code> è l’argomento nominato e <code>"mondo"</code> è il valore usato se non passiamo l’argomento.<br>Gli argomenti nominati permettono di passare solo alcuni parametri, in qualsiasi ordine, rendendo la chiamata più leggibile.</p>
-</li>
-<li>
-<p>Varargs:</p>
-<pre><code class="language-scala">def f(xs: String*)
-</code></pre>
-<p><code>xs</code> è una sequenza.</p>
-</li>
-<li>
-<p>Argomento by-name <code>(=&gt; T)</code>:</p>
-<p>Normalmente un argomento è valutato prima della chiamata, con <code>(=&gt; T)</code> è valutato solo quando viene usato, e ogni volta che lo usi.</p>
-<pre><code class="language-scala">def or(a: Boolean, b: =&gt; Boolean) = if (a) true else b
-</code></pre>
-</li>
-<li>
-<p>Generics:</p>
-<pre><code class="language-scala">def id[T](x: T) = x
-
-id(3)         // Int
-id("ciao")    // String
-</code></pre>
-</li>
-<li>
-<p>Overloading: più metodi con lo stesso nome e firme diverse.</p>
-</li>
-<li>
-<p>Notazione infissa: Un metodo con un solo argomento si può scrivere senza punto e parentesi:</p>
-<pre><code class="language-scala">a.somma(b)   // equivale a:
-a somma b
-</code></pre>
-</li>
-<li>
-<p>Può essere ridefinito con override, perché appartiene a una classe.</p>
-</li>
-</ul>
-<h2 id="operatori"><a class="header" href="#operatori">Operatori</a></h2>
-<p>Gli operatori in scala <strong>sono tutti metodi</strong></p>
-<p><code>1 + 2</code></p>
-<p>Questa espressione è vista come <code>1 .+(2)</code>. Quando un metodo ha un solo argomento possiamo togliere sia il punto che le parentesi.
-Possiamo chiamare i metodi anche con caratteri non alfanumerici con qualche eccezione,
-i caratteri parentesi <code>(,),[,],{,}</code> e separatori — `, ’, “, ., ; e ,.</p>
 <h2 id="list-comprehension"><a class="header" href="#list-comprehension">List comprehension</a></h2>
 <p>Similmente ad Erlang abbiamo anche qui le list comprehension più comunemente chiamate <code>for</code> comprehension in Scala.</p>
 <p><code>def sum_evens = (L:List[Int]) =&gt; {var sum=0; for (X &lt;- L if X%2 == 0) sum += X; sum}</code></p>
 <p>estraiamo gli elementi <code>X</code> della lista <code>L</code> e se sono pari li sommiamo alla variabile <code>sum</code>.</p>
 <h3 id="yielding"><a class="header" href="#yielding">Yielding</a></h3>
-<p>Creare nuove collezioni con le for comprehension</p>
+<p>Creare nuove collezioni con le for comprehension.<br>Corrisponde alla list comprehension di Erlang:</p>
+<pre><code class="language-scala">for {qualificatori} yield espressione
+</code></pre>
+<p>I qualificatori sono:</p>
+<ul>
+<li><strong>generatori</strong> <code>pattern &lt;- collezione</code></li>
+<li><strong>filtri</strong> <code>if condizione</code></li>
+</ul>
 <pre><code class="language-Scala">val is_prime = (X:Int) =&gt; {
     val divisors = (X:Int) =&gt;
         for { Y &lt;- List.range(2,math.sqrt(X).toInt) if (X % Y == 0)} yield Y

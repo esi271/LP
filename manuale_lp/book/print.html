@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b2880f0b.js";
+            window.path_to_searchindex_js = "searchindex-105e4f8f.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-f872632a.js"></script>
+        <script src="toc-0d38ef1b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -2720,7 +2720,8 @@ undefined
 <h1 id="scala"><a href="#scala" class="header">Scala</a></h1>
 <ul>
 <li><a href="#overview">Overview</a></li>
-<li><a href="#types">Type Hierarchy</a></li>
+<li><a href="#base-in-object-orientation">Base in Object orientation</a></li>
+<li><a href="#types">Types</a></li>
 <li><a href="#traits">Traits</a></li>
 <li><a href="#advance-in-object-orientation">Advance in Object orientation</a></li>
 </ul>
@@ -2786,43 +2787,21 @@ come una variabile anonima a cui assegnamo la stringa passata prima che <code>to
     } 
 }
 </code></pre>
-<h2 id="class-vs-object"><a class="header" href="#class-vs-object"><code>class</code> vs <code>object</code></a></h2>
-<h3 id="class"><a class="header" href="#class"><code>class</code></a></h3>
-<p>Una <code>class</code> è “uno stampo”: descrive come sono fatti gli oggetti e da essa si creano tutte le istanze che si desidera con <code>new</code>. Ogni istanza ha il proprio stato.</p>
-<pre><code class="language-scala">class Counter(start: Int) {        // costruttore primario: i parametri stanno dopo il nome
-    var n = start                  // campo mutabile
-    def inc(): Int = { n += 1; n } // metodo
-}
-
-val a = new Counter(0)
-val b = new Counter(10)            // istanza indipendente da a
-a.inc()                            // 1
-b.inc()                            // 11
-</code></pre>
-<h3 id="object"><a class="header" href="#object"><code>object</code></a></h3>
-<p>Un <code>object</code> è una classe con una sola istanza, già pronta e con un nome.</p>
-<ul>
-<li>Non si usa new e non ha parametri di costruttore.</li>
-<li>Viene creata automaticamente la prima volta che la si usa.</li>
-</ul>
-<pre><code class="language-scala">object Registry {
-    var n = 0
-    def inc(): Int = { n += 1; n }
-}
-
-Registry.inc()   // 1
-Registry.inc()   // 2: è sempre la stessa istanza
-</code></pre>
-<p>Non esistono metodi statici ma <strong>metodi di oggetti singleton</strong>.</p>
 <h2 id="tutto-è-un-oggetto"><a class="header" href="#tutto-è-un-oggetto">Tutto è un oggetto</a></h2>
 <p>Come in Smalltalk, ogni valore è un oggetto e ogni operazione è una chiamata di metodo.</p>
+<blockquote>
+<p>Quindi gli operatori in scala <strong>sono tutti metodi</strong></p>
+</blockquote>
 <pre><code class="language-scala">1.+(2)         // 3
 3.14.+(3)      // 6.140000000000001
 </code></pre>
-<ul>
-<li><code>e1 id e2</code> è la forma abbreviata di <code>e1.id(e2)</code>.</li>
-<li>Gli identificatori sono stringhe alfanumeriche oppure sequenze di simboli.</li>
-</ul>
+<blockquote>
+<p>Quando un metodo ha un solo argomento possiamo togliere sia il punto che le parentesi: <code>e1.op(e2)</code> → <code>e1 op e2</code></p>
+</blockquote>
+<pre><code class="language-scala">1 + 2           // 3
+3.14 + 3        // 6.140000000000001
+</code></pre>
+<p>Possiamo chiamare i metodi anche con caratteri non alfanumerici con qualche eccezione.</p>
 <h2 id="mutabilità-delle-variabili"><a class="header" href="#mutabilità-delle-variabili">Mutabilità delle variabili</a></h2>
 <ul>
 <li><code>val</code>: il riferimento non si può riassegnare.</li>
@@ -2833,8 +2812,7 @@ val non rende immutabile il contenuto dell’oggetto:</li>
 array = new Array(2)                      // errore: reassignment to val
 array(0) = "Hello"                        // ok: cambia il contenuto
 </code></pre>
-<h2 id="funzioni-e-metodi"><a class="header" href="#funzioni-e-metodi">Funzioni e metodi</a></h2>
-<h3 id="funzione"><a class="header" href="#funzione">Funzione</a></h3>
+<h2 id="funzioni-1"><a class="header" href="#funzioni-1">Funzioni</a></h2>
 <p>Una funzione è un valore: un oggetto con un metodo <code>apply</code>. Si può mettere in una variabile, passare come argomento e restituire da un’altra funzione.</p>
 <pre><code class="language-scala">val succ = (x: Int) =&gt; x + 1      // tipo: Int =&gt; Int
 val somma2 = (a: Int, b: Int) =&gt; a + b   // tipo: (Int, Int) =&gt; Int
@@ -2875,68 +2853,19 @@ def add(n: Int) = (x: Int) =&gt; x + n  // restituisce una funzione (closure)
 val add5 = add(5)
 add5(10)                                  // 15
 </code></pre>
-<h3 id="metodo"><a class="header" href="#metodo">Metodo</a></h3>
-<p>Un metodo si dichiara con <code>def</code> e appartiene a una <code>class</code>, un <code>object</code> o un <code>trait</code>.</p>
-<pre><code class="language-scala">def somma(a: Int, b: Int): Int = a + b
-def saluta(nome: String = "mondo") = "ciao " + nome   // parametro con valore di default
-def id[T](x: T) = x                                    // metodo generico (polimorfo)
-</code></pre>
-<p>Un metodo ha tutte le caratteristiche delle funzioni e in più:</p>
-<ul>
-<li>
-<p>Il tipo di ritorno si scrive dopo i parametri e va scritto nei metodi ricorsivi.</p>
-</li>
-<li>
-<p>Argomenti <strong>nominati</strong> e con <strong>valore di default</strong>:</p>
-<pre><code class="language-scala">def saluta(nome: String = "mondo", ...) = ...
-</code></pre>
-<p><code>nome</code> è l’argomento nominato e <code>"mondo"</code> è il valore usato se non passiamo l’argomento.<br>Gli argomenti nominati permettono di passare solo alcuni parametri, in qualsiasi ordine, rendendo la chiamata più leggibile.</p>
-</li>
-<li>
-<p>Varargs:</p>
-<pre><code class="language-scala">def f(xs: String*)
-</code></pre>
-<p><code>xs</code> è una sequenza.</p>
-</li>
-<li>
-<p>Argomento by-name <code>(=&gt; T)</code>:</p>
-<p>Normalmente un argomento è valutato prima della chiamata, con <code>(=&gt; T)</code> è valutato solo quando viene usato, e ogni volta che lo usi.</p>
-<pre><code class="language-scala">def or(a: Boolean, b: =&gt; Boolean) = if (a) true else b
-</code></pre>
-</li>
-<li>
-<p>Generics:</p>
-<pre><code class="language-scala">def id[T](x: T) = x
-
-id(3)         // Int
-id("ciao")    // String
-</code></pre>
-</li>
-<li>
-<p>Overloading: più metodi con lo stesso nome e firme diverse.</p>
-</li>
-<li>
-<p>Notazione infissa: Un metodo con un solo argomento si può scrivere senza punto e parentesi:</p>
-<pre><code class="language-scala">a.somma(b)   // equivale a:
-a somma b
-</code></pre>
-</li>
-<li>
-<p>Può essere ridefinito con override, perché appartiene a una classe.</p>
-</li>
-</ul>
-<h2 id="operatori-7"><a class="header" href="#operatori-7">Operatori</a></h2>
-<p>Gli operatori in scala <strong>sono tutti metodi</strong></p>
-<p><code>1 + 2</code></p>
-<p>Questa espressione è vista come <code>1 .+(2)</code>. Quando un metodo ha un solo argomento possiamo togliere sia il punto che le parentesi.
-Possiamo chiamare i metodi anche con caratteri non alfanumerici con qualche eccezione,
-i caratteri parentesi <code>(,),[,],{,}</code> e separatori — `, ’, “, ., ; e ,.</p>
 <h2 id="list-comprehension-1"><a class="header" href="#list-comprehension-1">List comprehension</a></h2>
 <p>Similmente ad Erlang abbiamo anche qui le list comprehension più comunemente chiamate <code>for</code> comprehension in Scala.</p>
 <p><code>def sum_evens = (L:List[Int]) =&gt; {var sum=0; for (X &lt;- L if X%2 == 0) sum += X; sum}</code></p>
 <p>estraiamo gli elementi <code>X</code> della lista <code>L</code> e se sono pari li sommiamo alla variabile <code>sum</code>.</p>
 <h3 id="yielding"><a class="header" href="#yielding">Yielding</a></h3>
-<p>Creare nuove collezioni con le for comprehension</p>
+<p>Creare nuove collezioni con le for comprehension.<br>Corrisponde alla list comprehension di Erlang:</p>
+<pre><code class="language-scala">for {qualificatori} yield espressione
+</code></pre>
+<p>I qualificatori sono:</p>
+<ul>
+<li><strong>generatori</strong> <code>pattern &lt;- collezione</code></li>
+<li><strong>filtri</strong> <code>if condizione</code></li>
+</ul>
 <pre><code class="language-Scala">val is_prime = (X:Int) =&gt; {
     val divisors = (X:Int) =&gt;
         for { Y &lt;- List.range(2,math.sqrt(X).toInt) if (X % Y == 0)} yield Y
@@ -2997,7 +2926,88 @@ for (l &lt;- List(willWork, willNotWork, empty)) {
 }
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="base-in-object-orientation"><a class="header" href="#base-in-object-orientation">Base in Object orientation</a></h1>
+<h2 id="class-vs-object"><a class="header" href="#class-vs-object"><code>class</code> vs <code>object</code></a></h2>
+<h3 id="class"><a class="header" href="#class"><code>class</code></a></h3>
+<p>Una <code>class</code> è “uno stampo”: descrive come sono fatti gli oggetti e da essa si creano tutte le istanze che si desidera con <code>new</code>. Ogni istanza ha il proprio stato.</p>
+<pre><code class="language-scala">class Counter(start: Int) {        // costruttore primario: i parametri stanno dopo il nome
+    var n = start                  // campo mutabile
+    def inc(): Int = { n += 1; n } // metodo
+}
+
+val a = new Counter(0)
+val b = new Counter(10)            // istanza indipendente da a
+a.inc()                            // 1
+b.inc()                            // 11
+</code></pre>
+<h3 id="object"><a class="header" href="#object"><code>object</code></a></h3>
+<p>Un <code>object</code> è una classe con una sola istanza, già pronta e con un nome.</p>
+<ul>
+<li>Non si usa new e non ha parametri di costruttore.</li>
+<li>Viene creata automaticamente la prima volta che la si usa.</li>
+</ul>
+<pre><code class="language-scala">object Registry {
+    var n = 0
+    def inc(): Int = { n += 1; n }
+}
+
+Registry.inc()   // 1
+Registry.inc()   // 2: è sempre la stessa istanza
+</code></pre>
+<p>Non esistono metodi statici ma <strong>metodi di oggetti singleton</strong>.</p>
+<h2 id="metodi"><a class="header" href="#metodi">Metodi</a></h2>
+<p>Un metodo si dichiara con <code>def</code> e appartiene a una <code>class</code>, un <code>object</code> o un <code>trait</code>.</p>
+<pre><code class="language-scala">def somma(a: Int, b: Int): Int = a + b
+def saluta(nome: String = "mondo") = "ciao " + nome   // parametro con valore di default
+def id[T](x: T) = x                                    // metodo generico (polimorfo)
+</code></pre>
+<p>Un metodo ha tutte le caratteristiche delle funzioni e in più:</p>
+<ul>
+<li>
+<p>Il tipo di ritorno si scrive dopo i parametri e va scritto nei metodi ricorsivi.</p>
+</li>
+<li>
+<p>Argomenti <strong>nominati</strong> e con <strong>valore di default</strong>:</p>
+<pre><code class="language-scala">def saluta(nome: String = "mondo", ...) = ...
+</code></pre>
+<p><code>nome</code> è l’argomento nominato e <code>"mondo"</code> è il valore usato se non passiamo l’argomento.<br>Gli argomenti nominati permettono di passare solo alcuni parametri, in qualsiasi ordine, rendendo la chiamata più leggibile.</p>
+</li>
+<li>
+<p>Varargs:</p>
+<pre><code class="language-scala">def f(xs: String*)
+</code></pre>
+<p><code>xs</code> è una sequenza.</p>
+</li>
+<li>
+<p>Argomento by-name <code>(=&gt; T)</code>:</p>
+<p>Normalmente un argomento è valutato prima della chiamata, con <code>(=&gt; T)</code> è valutato solo quando viene usato, e ogni volta che lo usi.</p>
+<pre><code class="language-scala">def or(a: Boolean, b: =&gt; Boolean) = if (a) true else b
+</code></pre>
+</li>
+<li>
+<p>Generics:</p>
+<pre><code class="language-scala">def id[T](x: T) = x
+
+id(3)         // Int
+id("ciao")    // String
+</code></pre>
+</li>
+<li>
+<p>Overloading: più metodi con lo stesso nome e firme diverse.</p>
+</li>
+<li>
+<p>Notazione infissa: Un metodo con un solo argomento si può scrivere senza punto e parentesi:</p>
+<pre><code class="language-scala">a.somma(b)   // equivale a:
+a somma b
+</code></pre>
+</li>
+<li>
+<p>Può essere ridefinito con override, perché appartiene a una classe.</p>
+</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="types"><a class="header" href="#types">Types</a></h1>
+<p>I tipi base sono quelli della JVM, ma Scala li rende <strong>oggetti uniformi con operatori-metodi</strong>.</p>
 <h2 id="type-hierarchy"><a class="header" href="#type-hierarchy">Type Hierarchy</a></h2>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="scala/img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"><span class="img-wrapper"><img src="scala/img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"></span></label>
 La gerarchia dei tipi in scala è composta in questo modo</p>
@@ -3013,6 +3023,11 @@ La gerarchia dei tipi in scala è composta in questo modo</p>
 <ul>
 <li><code>Null</code>, per tutti i reference types. Ha una sola istanza <code>null</code>. Corrisponde al concetto di null del runtime</li>
 <li><code>Nothing</code>, è il sottotipo di tutti, non ha istanze. Usato per definire i tipi in modo sicuro es. <code>List[Nothing]</code></li>
+</ul>
+<h2 id="conversioni"><a class="header" href="#conversioni">Conversioni</a></h2>
+<ul>
+<li>Le conversioni che allargano sono automatiche</li>
+<li>Quelle che restringono vanno chieste esplicitamente con <code>.toInt</code>, <code>.toLong</code> …</li>
 </ul>
 <h2 id="option"><a class="header" href="#option">Option</a></h2>
 <p><code>Option[T]</code> ha due sottotipi: <code>Some(valore)</code> e <code>None</code>.</p>
@@ -3251,6 +3266,288 @@ Otteniamo <code>[D, C, A, B, A]</code></li>
 <li><code>copy</code>, che crea una copia modificando solo alcuni campi.</li>
 <li>Companion object con <code>apply</code> (niente new) e <code>unapply</code> (pattern matching).</li>
 </ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="dsl"><a class="header" href="#dsl">DSL</a></h1>
+<p>Un DSL (<em>Domain-specific Language</em>) è un linguaggio di programmazione che mima i termini, gli idiomi ed espressioni
+usati dagli esperti nel dominio scelto. Esempi di DSL sono:</p>
+<ul>
+<li>SQL</li>
+<li>LaTeX</li>
+<li>HTML</li>
+</ul>
+<p>I DSL offrono i seguenti benefici:</p>
+<ul>
+<li><em>encapsulation</em>, vengono nascosti i dettagli di implementazione</li>
+<li>efficienza, i DSL ottimizzano lo sforzo richiesto per scrivere o modificare codice</li>
+<li>comunicazione, i DSL aiutano i programmatori a capire il dominio e gli esperti a verificare che l’implementazione
+rispetti i requisiti</li>
+<li>qualità</li>
+</ul>
+<p>Tuttavia ci sono dei lati negativi</p>
+<ul>
+<li>Difficoltà nella creazione di un buon DSL</li>
+<li>Manutenzione a lungo termine</li>
+</ul>
+<p>I DSL possono essere:</p>
+<ul>
+<li>interni, il modo idiomatico di creare un DSL in un linguaggio general purpose come scala, non è necessario un parser</li>
+<li>esterni, un linguaggio personalizzato con la propria grammatica e proprio parser</li>
+</ul>
+<h2 id="caso-di-studio-payroll"><a class="header" href="#caso-di-studio-payroll">Caso di studio: payroll</a></h2>
+<p>Questo esempio ci permette di capire l’utilità dei DSL.</p>
+<pre><code class="language-Scala">import payroll.api._
+import payroll.api.DeductionsCalculator._
+import payroll._
+import payroll.Type2Money._
+
+val buck = Employee(Name("Buck", "Trends"), Money(80000))
+val jane = Employee(Name("Jane", "Doe"), Money(90000))
+
+List(buck, jane).foreach { employee =&gt;
+  // Assume annual is based on 52 weeks.
+  val biweeklyGross = employee.annualGrossSalary / 26.
+  val deductions = federalIncomeTax(employee, biweeklyGross) +
+    stateIncomeTax(employee, biweeklyGross) +
+    insurancePremiums(employee, biweeklyGross) +
+    retirementFundContributions(employee, biweeklyGross)
+  val check = Paycheck(biweeklyGross, biweeklyGross - deductions, deductions)
+
+  format("%s %s: %s\n", employee.name.first, employee.name.last, check)
+}
+</code></pre>
+<p>Le classi usate da questo esempio sono le seguenti:</p>
+<p><code>Paycheck</code></p>
+<pre><code class="language-Scala">package payroll
+
+case class Paycheck(gross: Money, net: Money, deductions: Money) {
+
+  def plusGross(m: Money) = Paycheck(gross + m, net + m, deductions)
+
+  def plusDeductions(m: Money) = Paycheck(gross, net - m, deductions + m)
+}
+</code></pre>
+<p><code>Employee</code></p>
+<pre><code class="language-Scala">package payroll 
+  case class Name(first: String, last: String)
+  case class Employee(name: Name, annualGrossSalary: Money)
+</code></pre>
+<p><code>Money</code></p>
+<pre><code class="language-Scala">package payroll
+
+import java.math.{BigDecimal, MathContext, RoundingMode}
+
+class Money(val amount: BigDecimal) {
+
+  def +(m: Money) = Money(amount.add(m.amount))
+  def -(m: Money) = Money(amount.subtract(m.amount))
+  def *(m: Money) = Money(amount.multiply(m.amount))
+  def /(m: Money) = Money(amount.divide(m.amount,
+                                        Money.scale, Money.roundingMode))
+
+  def &lt;(m: Money)  = amount.compareTo(m.amount) &lt; 0
+  def &lt;=(m: Money) = amount.compareTo(m.amount) &lt;= 0
+  def &gt;(m: Money)  = amount.compareTo(m.amount) &gt; 0
+  def &gt;=(m: Money) = amount.compareTo(m.amount) &gt;= 0
+
+  override def hashCode = amount.hashCode * 31
+
+  override def toString =
+    String.format("$%.2f", double2Double(amount.doubleValue))
+
+  override def equals(o: Any) = o match {
+    case m: Money =&gt; amount equals m.amount
+    case _        =&gt; false
+  }
+}
+
+object Money {
+  def apply(amount: BigDecimal) = new Money(amount)
+  def apply(amount: Double)     = new Money(scaled(new BigDecimal(amount)))
+  def apply(amount: Long)       = new Money(scaled(new BigDecimal(amount)))
+  def apply(amount: Int)        = new Money(scaled(new BigDecimal(amount)))
+
+  def unapply(m: Money) = Some(m.amount)
+
+  protected def scaled(d: BigDecimal) = d.setScale(scale, roundingMode)
+
+  val scale        = 4
+  val roundingMode = RoundingMode.HALF_UP
+  val context      = new MathContext(scale, roundingMode)
+}
+</code></pre>
+<p>un oggetto <code>Type2Money</code> che ci permette di convertire da un tipo numerico a <code>Money</code></p>
+<pre><code class="language-Scala">package payroll
+import java.math.BigDecimal
+import scala.language.implicitConversions
+
+object Type2Money {
+  implicit def bigDecimal2Money(b: BigDecimal): Money = Money(b)
+  implicit def double2Money(d: Double): Money = Money(d)
+  implicit def long2Money(l: Long): Money = Money(l)
+  implicit def int2Money(i: Int): Money = Money(i)
+}
+</code></pre>
+<p>E infine la classe <code>DeductionsCalculator</code> per calcolare le detrazioni</p>
+<pre><code class="language-Scala">package payroll.api
+import payroll.Type2Money._
+import payroll._
+
+object DeductionsCalculator {
+  def federalIncomeTax(empl: Employee, gross: Money) = gross * .25
+  def stateIncomeTax(empl: Employee, gross: Money) = gross * .05
+  def insurancePremiums(empl: Employee, gross: Money) = Money(500)
+  def retirementFundContributions(empl: Employee, gross: Money) = gross * .10
+}
+</code></pre>
+<h3 id="internal-dsl"><a class="header" href="#internal-dsl">Internal DSL</a></h3>
+<p>Se questo snippet di codice lo mostriamo ad un contabile non capirebbe nulla. Proviamo a trasformarlo in un blocco
+di testo che un contabile potrebbe capire:</p>
+<pre><code>Rules to calculate an employee's paycheck:
+    employee's gross salary for 2 weeks
+    minus deductions for
+        federalIncomeTax, which     is  25%  of gross
+        stateIncomeTax, which       is  5%   of gross
+        insurancePremiums, which    are 500. in gross's currency
+        retirementFundContributions are 10%  of gross
+</code></pre>
+<p>Viene letto come un testo normale in inglese, ci sono parole bolla che aiutano la leggibilità ma non corrispondono
+al codice. Rispetto al codice si può vedere meglio l’intento del testo.</p>
+<p>Un DSL interno di scala che segua il testo può essere fatto in questo modo:</p>
+<pre><code class="language-Scala">val payrollCalculator = rules { employee =&gt;
+  employee salary_for 2.weeks minus_deductions_for { gross =&gt;
+    federalIncomeTax is (25. percent_of gross)
+    stateIncomeTax is (5. percent_of gross)
+    insurancePremiums are (500. in gross.currency)
+    retirementFundContributions are (10. percent_of gross)
+  }
+}
+
+val buck = Employee(Name("Buck", "Trends"), Money(80000))
+val jane = Employee(Name("Jane", "Doe"), Money(90000))
+
+List(buck, jane).foreach { employee =&gt;
+  val check = payrollCalculator(employee)
+  format("%s %s: %s\n", employee.name.first, employee.name.last, check)
+}
+</code></pre>
+<p>Analizziamo questo snippet. La linea di codice:</p>
+<p><code>employee salary_for 2.weeks minus_deduction_for { gross =&gt;</code></p>
+<p>è equivalente a:</p>
+<p><code>employee.salary_for(2.weeks).minus_deductions_for { gross =&gt;</code></p>
+<p>Scriviamo <code>2.weeks</code> perchè <code>salary_for</code> verrebbe chiamato con argomento <code>2</code> al posto di <code>2.weeks</code>.</p>
+<p>L’incatenamento dei metodi in questo modo viene implementato in modo che ogni metodo restituisca <code>this</code> in modo
+da poter chiamare i metodi per la stessa istanza.</p>
+<p><strong>Conversioni implicite</strong></p>
+<p><code>Int</code> non ha un metodo <code>weeks</code> usiamo una conversione implicita in un’istanza di <code>Duration</code></p>
+<pre><code class="language-Scala">package payroll.dsl
+case class Duration(val amount: Int) {
+    def weeks = amount * 5
+    def years = amount * 260 
+}
+</code></pre>
+<p><strong>Metodi Apply</strong></p>
+<p>L’oggetto <code>rules</code> incapsula il processo del calcolo del <code>payroll</code>. Il metodo <code>apply</code> prende una funzione <code>Employee =&gt; Paycheck</code></p>
+<p><strong>Implementazione DSL del calcolo del <code>paycheck</code></strong></p>
+<pre><code class="language-Scala">package payroll.dsl
+
+import payroll._
+
+object rules {
+  def apply(rules: Employee =&gt; Paycheck) = new PayrollBuilderRules(rules)
+
+  implicit def int2Duration(i: Int) = Duration(i)
+
+  implicit def employee2GrossPayBuilder(e: Employee) =
+    new GrossPayBuilder(e)
+
+  implicit def grossPayBuilder2DeductionsBuilder(b: GrossPayBuilder) =
+    new DeductionsBuilder(b)
+
+  implicit def double2DeductionsBuilderDeductionHelper(d: Double) =
+    new DeductionsBuilderDeductionHelper(d)
+}
+</code></pre>
+<p>L’argomento <code>rules</code> è usato per costruire un <code>PayrollBuilderRules</code> il quale processerà le regole specificate. Inoltre definisce delle conversioni
+implicite.</p>
+<p>Il nostro primo wrapper è <code>PayrollBuilderRules</code>, processa le regole <code>rules</code> in un blocco <code>try/catch</code></p>
+<pre><code class="language-Scala">protected[dsl] class PayrollBuilderRules(rules: Employee =&gt; Paycheck) {
+  def apply(employee: Employee) = {
+    try {
+      rules(employee)
+    } catch {
+      case th: Throwable =&gt;
+        throw new PayrollException(
+          "Failed to process payroll for employee: " + employee, th)
+    }
+  }
+}
+</code></pre>
+<p>Usiamo <code>protected</code> perchè non vogliamo che gli utenti usino direttamente questa classe.</p>
+<p><code>GrossPayBuilder</code></p>
+<pre><code class="language-Scala">import payroll.Type2Money._
+
+protected[dsl] class GrossPayBuilder(val employee: Employee) {
+  var gross: Money = 0
+  def salary_for(days: Int) = {
+    gross += dailyGrossSalary(employee.annualGrossSalary) * days
+    this
+  }
+  // Assume 260 working days: 52 weeks (including vacation) * 5 days/week.
+  def weeklyGrossSalary(annual: Money) = annual / 52.0
+  def dailyGrossSalary(annual: Money) = annual / 260.0
+}
+</code></pre>
+<p>Seguendo il flusso <code>employee salary_for 2.weeks</code> dato che <code>employee</code> non ha un metodo <code>salary_for</code> viene trasformato in questo builder. Il metodo restituisce <code>this</code> in modo da continuare la catena di chiamate.</p>
+<p>La parte più complessa è il calcolo delle detrazioni. Quando <code>minus_deductions_for</code> viene chiamato viene attivata la conversione da <code>GrossPayBuilder</code> a
+<code>DeductionsBuilder</code>:</p>
+<pre><code class="language-Scala">protected[dsl] class DeductionsBuilder(gpb: GrossPayBuilder) {
+
+  val employee = gpb.employee
+  var paycheck: Paycheck = new Paycheck(gpb.gross, gpb.gross, 0)
+  def currency = this
+
+  def minus_deductions_for(deductionRules: DeductionsBuilder =&gt; Unit) = {
+    deductionRules(this)
+    paycheck
+  }
+
+  def addDeductions(amount: Money) = paycheck = paycheck plusDeductions amount
+  def addDeductionsPercentageOfGross(percentage: Double) = {
+    val amount = paycheck.gross * (percentage / 100.)
+    addDeductions(amount)
+  }
+
+}
+</code></pre>
+<p>Il metodo <code>minus_deductions_for</code> applica le regole e restituisce l’istanza completata di <code>Paycheck</code> che <code>rules.apply</code> restituisce. Gli altri 2 metodi
+sono usati per calcolare le detrazioni e vengono chiamati da <code>DeductionsBuilderDeductionHelper</code></p>
+<pre><code class="language-Scala">class DeductionCalculator {
+  def is(builder: DeductionsBuilder) = apply(builder)
+  def are(builder: DeductionsBuilder) = apply(builder)
+  def apply(builder: DeductionsBuilder) = {}
+}
+
+object federalIncomeTax extends DeductionCalculator
+object stateIncomeTax extends DeductionCalculator
+object insurancePremiums extends DeductionCalculator
+object retirementFundContributions extends DeductionCalculator
+
+protected[dsl] class DeductionsBuilderDeductionHelper(val factor: Double) {
+  def in(builder: DeductionsBuilder) = { builder addDeductions Money(factor); builder }
+  def percent_of(builder: DeductionsBuilder) = { builder addDeductionsPercentageOfGross factor; builder }
+}
+</code></pre>
+<p><code>DeductionCalculator</code> implementa tutte le parole bolla <code>is</code> e <code>are</code> che nell’effettivo non fanno nulla.
+E i tipi di detrazione sono oggetti che estendono <code>DeductionCalculator</code> in modo da poterli chiamare <code>federalIncomeTax.is()</code> ecc…
+Anche questi non fanno nulla ma servono per chiunque usi il DSL a specificare il tipo</p>
+<p>Ricordiamoci che <code>rules</code> ha una conversione implicita che trasforma un <code>Double</code> in questa classe. Prendiamo per esempio <code>(25. percent_of gross)</code> segue
+questi passi:</p>
+<ol>
+<li><code>rules.Double2DeductionsBuilderDeductionHelper(25.)</code> e crea un <code>DeductionsBuilderDeductionHelper(25.)</code></li>
+<li>viene chiamato <code>percent_of(gross)</code> dove <code>gross</code> è un <code>DeductionBuilder</code>, (ricorda <code>minus_deduction_for</code> che come argomento prende <code>DeductionBuilder =&gt; Unit</code>)</li>
+<li><code>gross.addDeductionsPercentageOfGross(factor)</code></li>
+</ol>
+<p><code>DeductionCalculator.apply</code> non fa niente dato che tutto il lavoro è stato già fatto dal momento della sua chiamata.</p>
 
                     </main>
 
