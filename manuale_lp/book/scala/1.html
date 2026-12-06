@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-105e4f8f.js";
+            window.path_to_searchindex_js = "../searchindex-8f180390.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-0d38ef1b.js"></script>
+        <script src="../toc-0b54af9e.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -303,40 +303,63 @@ def add(n: Int) = (x: Int) =&gt; x + n  // restituisce una funzione (closure)
 val add5 = add(5)
 add5(10)                                  // 15
 </code></pre>
-<h2 id="list-comprehension"><a class="header" href="#list-comprehension">List comprehension</a></h2>
-<p>Similmente ad Erlang abbiamo anche qui le list comprehension più comunemente chiamate <code>for</code> comprehension in Scala.</p>
-<p><code>def sum_evens = (L:List[Int]) =&gt; {var sum=0; for (X &lt;- L if X%2 == 0) sum += X; sum}</code></p>
-<p>estraiamo gli elementi <code>X</code> della lista <code>L</code> e se sono pari li sommiamo alla variabile <code>sum</code>.</p>
-<h3 id="yielding"><a class="header" href="#yielding">Yielding</a></h3>
-<p>Creare nuove collezioni con le for comprehension.<br>Corrisponde alla list comprehension di Erlang:</p>
+<h2 id="for-comprehension"><a class="header" href="#for-comprehension">For comprehension</a></h2>
+<p>Il <code>for</code> di Scala non è un ciclo, ma è zucchero sintattico per chiamate a <code>foreach</code>, <code>map</code>, <code>flatMap</code> e <code>withFilter</code>.<br>Ha due forme:</p>
+<ul>
+<li>
+<p>Singolo <code>foreach</code></p>
+<pre><code class="language-scala">for {qualificatori} corpo
+</code></pre>
+<p>Ad esempio:</p>
+<pre><code class="language-scala">for {x &lt;- List(1, 2, 3)} println(x)   
+</code></pre>
+</li>
+<li>
+<p><code>yield</code> per ottenere collezioni:</p>
 <pre><code class="language-scala">for {qualificatori} yield espressione
 </code></pre>
-<p>I qualificatori sono:</p>
-<ul>
-<li><strong>generatori</strong> <code>pattern &lt;- collezione</code></li>
-<li><strong>filtri</strong> <code>if condizione</code></li>
+<p>Il tipo della collezione risultante dipende da quella del primo generatore.<br>Ad esempio:</p>
+<pre><code class="language-scala">for {x &lt;- List(1, 2, 3)} yield x * 2
+</code></pre>
+</li>
 </ul>
-<pre><code class="language-Scala">val is_prime = (X:Int) =&gt; {
-    val divisors = (X:Int) =&gt;
-        for { Y &lt;- List.range(2,math.sqrt(X).toInt) if (X % Y == 0)} yield Y
-    divisors(X).length == 0
-}
+<p>Dentro le graffe, sostituibili con tonde e <code>;</code> tra i generatori, possiamo avere:</p>
+<ul>
+<li>
+<p>I qualificatori:</p>
+<ul>
+<li>
+<p><strong>generatori</strong> <code>pattern &lt;- collezione</code>:
+Gli elementi che non soddisfano il pattern vengono scartati senza nessun errore.</p>
+<pre><code class="language-scala">for ((n, nome) &lt;- coppie) yield s"$n=$nome"  
 </code></pre>
-<p>In questo caso aggiugiamo il valore <code>Y</code> nella lista <code>divisors</code> per ogni iterazione del <code>for</code></p>
+</li>
+<li>
+<p><strong>filtri</strong> <code>if condizione</code></p>
+<p>Sopravviveranno solo gli elementi che soddisfano il filtro</p>
+<pre><code class="language-scala">for (x &lt;- 1 to 10 if x % 2 == 0) yield x   
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>Definizioni: <code>nome = espressione</code>, per evitare di ricalcolare un valore</p>
+</li>
+</ul>
 <h2 id="pattern-matching"><a class="header" href="#pattern-matching">Pattern matching</a></h2>
-<p>Il pattern matching è uguale a OCaml ma con sintassi diversa</p>
-<p>esempio match semplice:</p>
-<pre><code class="language-Scala">val bools = List(true, false)  
-    for (bool &lt;- bools) { 
-        bool match { 
-            case true =&gt; println("heads") 
-            case false =&gt; println("tails") 
-            case _ =&gt; println("something other than heads or tails (yikes!)") 
-        } 
+<p>Il pattern matching è simile a OCaml ma con sintassi diversa:</p>
+<pre><code class="language-scala">valore match {
+  case pattern1             =&gt; risultato1
+  case pattern2 if guardia  =&gt; risultato2
+  case x : Tipo             =&gt; risultato3
+  case _                    =&gt; default
 }
 </code></pre>
-<p>esempio match su tipo:</p>
-<pre><code class="language-Scala">val sundries = List(23, "Hello", 8.5, 'q')
+<h3 id="esempi"><a class="header" href="#esempi">Esempi:</a></h3>
+<ul>
+<li>
+<p>match su tipo:</p>
+<pre><code class="language-scala">val sundries = List(23, "Hello", 8.5, 'q')
 for (sundry &lt;- sundries) {
   sundry match {
     case i: Int      =&gt; println("got an Integer: " + i)
@@ -346,8 +369,10 @@ for (sundry &lt;- sundries) {
   }
 }
 </code></pre>
+</li>
+<li>
 <p>matching sulle sequenze:</p>
-<pre><code class="language-Scala">val willWork    = List(1, 3, 23, 90)
+<pre><code class="language-scala">val willWork    = List(1, 3, 23, 90)
 val willNotWork = List(4, 18, 52)
 val empty       = List()
 
@@ -358,8 +383,10 @@ for (l &lt;- List(willWork, willNotWork, empty)) {
   }
 }
 </code></pre>
-<p>matching sulle liste 2:</p>
-<pre><code class="language-Scala">val willWork    = List(1, 3, 23, 90)
+</li>
+<li>
+<p>matching sulle liste:</p>
+<pre><code class="language-scala">val willWork    = List(1, 3, 23, 90)
 val willNotWork = List(4, 18, 52)
 val empty       = List()
 
@@ -375,6 +402,8 @@ for (l &lt;- List(willWork, willNotWork, empty)) {
   processList(l)
 }
 </code></pre>
+</li>
+</ul>
 
                     </main>
 

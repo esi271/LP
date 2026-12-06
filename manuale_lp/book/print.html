@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-105e4f8f.js";
+            window.path_to_searchindex_js = "searchindex-8f180390.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-0d38ef1b.js"></script>
+        <script src="toc-0b54af9e.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -2724,6 +2724,8 @@ undefined
 <li><a href="#types">Types</a></li>
 <li><a href="#traits">Traits</a></li>
 <li><a href="#advance-in-object-orientation">Advance in Object orientation</a></li>
+<li><a href="#parser-combinators">Parser Combinators</a></li>
+<li><a href="#external-domain-specific-language">External Domain Specif Languages</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="overview"><a class="header" href="#overview">Overview</a></h1>
@@ -2853,40 +2855,63 @@ def add(n: Int) = (x: Int) =&gt; x + n  // restituisce una funzione (closure)
 val add5 = add(5)
 add5(10)                                  // 15
 </code></pre>
-<h2 id="list-comprehension-1"><a class="header" href="#list-comprehension-1">List comprehension</a></h2>
-<p>Similmente ad Erlang abbiamo anche qui le list comprehension più comunemente chiamate <code>for</code> comprehension in Scala.</p>
-<p><code>def sum_evens = (L:List[Int]) =&gt; {var sum=0; for (X &lt;- L if X%2 == 0) sum += X; sum}</code></p>
-<p>estraiamo gli elementi <code>X</code> della lista <code>L</code> e se sono pari li sommiamo alla variabile <code>sum</code>.</p>
-<h3 id="yielding"><a class="header" href="#yielding">Yielding</a></h3>
-<p>Creare nuove collezioni con le for comprehension.<br>Corrisponde alla list comprehension di Erlang:</p>
+<h2 id="for-comprehension"><a class="header" href="#for-comprehension">For comprehension</a></h2>
+<p>Il <code>for</code> di Scala non è un ciclo, ma è zucchero sintattico per chiamate a <code>foreach</code>, <code>map</code>, <code>flatMap</code> e <code>withFilter</code>.<br>Ha due forme:</p>
+<ul>
+<li>
+<p>Singolo <code>foreach</code></p>
+<pre><code class="language-scala">for {qualificatori} corpo
+</code></pre>
+<p>Ad esempio:</p>
+<pre><code class="language-scala">for {x &lt;- List(1, 2, 3)} println(x)   
+</code></pre>
+</li>
+<li>
+<p><code>yield</code> per ottenere collezioni:</p>
 <pre><code class="language-scala">for {qualificatori} yield espressione
 </code></pre>
-<p>I qualificatori sono:</p>
-<ul>
-<li><strong>generatori</strong> <code>pattern &lt;- collezione</code></li>
-<li><strong>filtri</strong> <code>if condizione</code></li>
+<p>Il tipo della collezione risultante dipende da quella del primo generatore.<br>Ad esempio:</p>
+<pre><code class="language-scala">for {x &lt;- List(1, 2, 3)} yield x * 2
+</code></pre>
+</li>
 </ul>
-<pre><code class="language-Scala">val is_prime = (X:Int) =&gt; {
-    val divisors = (X:Int) =&gt;
-        for { Y &lt;- List.range(2,math.sqrt(X).toInt) if (X % Y == 0)} yield Y
-    divisors(X).length == 0
-}
+<p>Dentro le graffe, sostituibili con tonde e <code>;</code> tra i generatori, possiamo avere:</p>
+<ul>
+<li>
+<p>I qualificatori:</p>
+<ul>
+<li>
+<p><strong>generatori</strong> <code>pattern &lt;- collezione</code>:
+Gli elementi che non soddisfano il pattern vengono scartati senza nessun errore.</p>
+<pre><code class="language-scala">for ((n, nome) &lt;- coppie) yield s"$n=$nome"  
 </code></pre>
-<p>In questo caso aggiugiamo il valore <code>Y</code> nella lista <code>divisors</code> per ogni iterazione del <code>for</code></p>
+</li>
+<li>
+<p><strong>filtri</strong> <code>if condizione</code></p>
+<p>Sopravviveranno solo gli elementi che soddisfano il filtro</p>
+<pre><code class="language-scala">for (x &lt;- 1 to 10 if x % 2 == 0) yield x   
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>Definizioni: <code>nome = espressione</code>, per evitare di ricalcolare un valore</p>
+</li>
+</ul>
 <h2 id="pattern-matching-2"><a class="header" href="#pattern-matching-2">Pattern matching</a></h2>
-<p>Il pattern matching è uguale a OCaml ma con sintassi diversa</p>
-<p>esempio match semplice:</p>
-<pre><code class="language-Scala">val bools = List(true, false)  
-    for (bool &lt;- bools) { 
-        bool match { 
-            case true =&gt; println("heads") 
-            case false =&gt; println("tails") 
-            case _ =&gt; println("something other than heads or tails (yikes!)") 
-        } 
+<p>Il pattern matching è simile a OCaml ma con sintassi diversa:</p>
+<pre><code class="language-scala">valore match {
+  case pattern1             =&gt; risultato1
+  case pattern2 if guardia  =&gt; risultato2
+  case x : Tipo             =&gt; risultato3
+  case _                    =&gt; default
 }
 </code></pre>
-<p>esempio match su tipo:</p>
-<pre><code class="language-Scala">val sundries = List(23, "Hello", 8.5, 'q')
+<h3 id="esempi"><a class="header" href="#esempi">Esempi:</a></h3>
+<ul>
+<li>
+<p>match su tipo:</p>
+<pre><code class="language-scala">val sundries = List(23, "Hello", 8.5, 'q')
 for (sundry &lt;- sundries) {
   sundry match {
     case i: Int      =&gt; println("got an Integer: " + i)
@@ -2896,8 +2921,10 @@ for (sundry &lt;- sundries) {
   }
 }
 </code></pre>
+</li>
+<li>
 <p>matching sulle sequenze:</p>
-<pre><code class="language-Scala">val willWork    = List(1, 3, 23, 90)
+<pre><code class="language-scala">val willWork    = List(1, 3, 23, 90)
 val willNotWork = List(4, 18, 52)
 val empty       = List()
 
@@ -2908,8 +2935,10 @@ for (l &lt;- List(willWork, willNotWork, empty)) {
   }
 }
 </code></pre>
-<p>matching sulle liste 2:</p>
-<pre><code class="language-Scala">val willWork    = List(1, 3, 23, 90)
+</li>
+<li>
+<p>matching sulle liste:</p>
+<pre><code class="language-scala">val willWork    = List(1, 3, 23, 90)
 val willNotWork = List(4, 18, 52)
 val empty       = List()
 
@@ -2925,11 +2954,41 @@ for (l &lt;- List(willWork, willNotWork, empty)) {
   processList(l)
 }
 </code></pre>
+</li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="base-in-object-orientation"><a class="header" href="#base-in-object-orientation">Base in Object orientation</a></h1>
 <h2 id="class-vs-object"><a class="header" href="#class-vs-object"><code>class</code> vs <code>object</code></a></h2>
 <h3 id="class"><a class="header" href="#class"><code>class</code></a></h3>
 <p>Una <code>class</code> è “uno stampo”: descrive come sono fatti gli oggetti e da essa si creano tutte le istanze che si desidera con <code>new</code>. Ogni istanza ha il proprio stato.</p>
+<pre><code class="language-scala">class Nome (parametri costruttore){
+  istruzioni
+  campi mutabili
+  metodi
+}
+</code></pre>
+<p>Il costruttore:</p>
+<ul>
+<li>
+<p>Tutto ciò che scriviamo direttamente dentro le graffe della classe, e che non è un metodo, viene eseguito a ogni <code>new</code>.</p>
+</li>
+<li>
+<p>Se servono altri modi di creare l’oggetto, si usano metodi chiamati <code>this</code>. Devono chiamare come prima istruzione il costruttore primario (o un altro ausiliario già definito):</p>
+<pre><code class="language-scala">class Counter(start: Int) {
+  var n = start
+  def this() = this(0)         // costruttore ausiliario: new Counter() parte da 0
+}
+
+new Counter(5)
+new Counter()
+</code></pre>
+</li>
+</ul>
+<p>I parametri</p>
+<ul>
+<li>con <code>val</code> o <code>var</code> diventano campi pubblici</li>
+<li>senza nulla, sono parametri visibile solo dentro la classe</li>
+</ul>
 <pre><code class="language-scala">class Counter(start: Int) {        // costruttore primario: i parametri stanno dopo il nome
     var n = start                  // campo mutabile
     def inc(): Int = { n += 1; n } // metodo
@@ -2943,7 +3002,7 @@ b.inc()                            // 11
 <h3 id="object"><a class="header" href="#object"><code>object</code></a></h3>
 <p>Un <code>object</code> è una classe con una sola istanza, già pronta e con un nome.</p>
 <ul>
-<li>Non si usa new e non ha parametri di costruttore.</li>
+<li>Non si usa <code>new</code> e non ha parametri di costruttore.</li>
 <li>Viene creata automaticamente la prima volta che la si usa.</li>
 </ul>
 <pre><code class="language-scala">object Registry {
@@ -2958,8 +3017,6 @@ Registry.inc()   // 2: è sempre la stessa istanza
 <h2 id="metodi"><a class="header" href="#metodi">Metodi</a></h2>
 <p>Un metodo si dichiara con <code>def</code> e appartiene a una <code>class</code>, un <code>object</code> o un <code>trait</code>.</p>
 <pre><code class="language-scala">def somma(a: Int, b: Int): Int = a + b
-def saluta(nome: String = "mondo") = "ciao " + nome   // parametro con valore di default
-def id[T](x: T) = x                                    // metodo generico (polimorfo)
 </code></pre>
 <p>Un metodo ha tutte le caratteristiche delle funzioni e in più:</p>
 <ul>
@@ -2968,24 +3025,37 @@ def id[T](x: T) = x                                    // metodo generico (polim
 </li>
 <li>
 <p>Argomenti <strong>nominati</strong> e con <strong>valore di default</strong>:</p>
-<pre><code class="language-scala">def saluta(nome: String = "mondo", ...) = ...
+<pre><code class="language-scala">def formatta(testo: String, maiuscolo: Boolean = false, prefisso: String = ""): String = {
+  val t = if (maiuscolo) testo.toUpperCase else testo
+  prefisso + t
+}
+
+formatta("ciao")                              // "ciao"
+formatta("ciao", maiuscolo = true)            // "CIAO"
+formatta("ciao", prefisso = "&gt;&gt; ")            // "&gt;&gt; ciao", salto maiuscolo
+formatta(prefisso = "# ", testo = "titolo")   // "# titolo", ordine libero
 </code></pre>
-<p><code>nome</code> è l’argomento nominato e <code>"mondo"</code> è il valore usato se non passiamo l’argomento.<br>Gli argomenti nominati permettono di passare solo alcuni parametri, in qualsiasi ordine, rendendo la chiamata più leggibile.</p>
+<ul>
+<li>Il valore di default si sceglie nella definizione: <code>parametro: Tipo = valore</code>.</li>
+<li>L’argomento nominato si sceglie nella chiamata: <code>parametro = valore</code>. Permette di passare solo alcuni argomenti, in qualsiasi ordine.</li>
+</ul>
 </li>
 <li>
-<p>Varargs:</p>
+<p><strong>Varargs</strong>:
+Un numero variabile di argomenti, deve essere l’<strong>ultimo</strong> parametro.</p>
 <pre><code class="language-scala">def f(xs: String*)
 </code></pre>
 <p><code>xs</code> è una sequenza.</p>
 </li>
 <li>
-<p>Argomento by-name <code>(=&gt; T)</code>:</p>
-<p>Normalmente un argomento è valutato prima della chiamata, con <code>(=&gt; T)</code> è valutato solo quando viene usato, e ogni volta che lo usi.</p>
+<p>Argomento <strong>by-name</strong> <code>(=&gt; T)</code>:</p>
+<p>Normalmente un argomento è valutato <strong>prima</strong> della chiamata, con <code>(=&gt; T)</code> è valutato solo quando viene usato, e ogni volta che lo usi.</p>
 <pre><code class="language-scala">def or(a: Boolean, b: =&gt; Boolean) = if (a) true else b
 </code></pre>
 </li>
 <li>
-<p>Generics:</p>
+<p><strong>Generics</strong>:</p>
+<p>Un metodo può avere parametri di tipo; il compilatore di solito li deduce.</p>
 <pre><code class="language-scala">def id[T](x: T) = x
 
 id(3)         // Int
@@ -2993,10 +3063,10 @@ id("ciao")    // String
 </code></pre>
 </li>
 <li>
-<p>Overloading: più metodi con lo stesso nome e firme diverse.</p>
+<p><strong>Overloading</strong>: più metodi con lo stesso nome e firme diverse.</p>
 </li>
 <li>
-<p>Notazione infissa: Un metodo con un solo argomento si può scrivere senza punto e parentesi:</p>
+<p><strong>Notazione infissa</strong>: Un metodo con un solo argomento si può scrivere senza punto e parentesi:</p>
 <pre><code class="language-scala">a.somma(b)   // equivale a:
 a somma b
 </code></pre>
@@ -3005,12 +3075,63 @@ a somma b
 <p>Può essere ridefinito con override, perché appartiene a una classe.</p>
 </li>
 </ul>
+<h2 id="classi-astratte-e-membri-astratti"><a class="header" href="#classi-astratte-e-membri-astratti">Classi astratte e membri astratti</a></h2>
+<p>Una classe <strong>astratta</strong> descrive un’astrazione incompleta: dichiara dei membri senza implementarli e lascia alle sottoclassi il compito di completarli. Si dichiara con <code>abstract class</code> e <strong>non può essere istanziata</strong> con <code>new</code>.</p>
+<pre><code class="language-scala">abstract class Forma(val nome: String) {
+  def area: Double                 // metodo astratto: niente corpo
+  val lati: Int                    // campo astratto: niente valore
+  def descrivi(): String =         // metodo concreto
+    s"$nome: $lati lati, area $area"
+}
+ 
+class Rettangolo(b: Double, h: Double) extends Forma("rettangolo") {
+  val lati = 4
+  def area: Double = b * h
+}
+ 
+new Rettangolo(2, 3).descrivi()    // "rettangolo: 4 lati, area 6.0"
+// new Forma("x")                  // errore: Forma è astratta
+</code></pre>
+<p>Una classe astratta può avere:</p>
+<ul>
+<li><strong>parametri di costruttore</strong> (come <code>nome</code> sopra): è una differenza rispetto ai trait di Scala;</li>
+<li>membri <strong>concreti</strong> e membri <strong>astratti</strong> insieme;</li>
+<li>stato (<code>var</code>, <code>val</code>).</li>
+</ul>
+<h3 id="membri-astratti"><a class="header" href="#membri-astratti">Membri astratti</a></h3>
+<p>Un membro è astratto quando è <strong>dichiarato senza definizione</strong>. Non serve nessuna keyword <code>abstract</code> sul membro, basta omettere corpo o valore:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Membro</th><th>Dichiarazione astratta</th></tr>
+</thead>
+<tbody>
+<tr><td>metodo</td><td><code>def area: Double</code></td></tr>
+<tr><td>campo immutabile</td><td><code>val lati: Int</code></td></tr>
+<tr><td>campo mutabile</td><td><code>var colore: String</code></td></tr>
+<tr><td>tipo</td><td><code>type T</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Regole:</p>
+<ul>
+<li>Una classe con almeno un membro astratto <strong>deve</strong> essere dichiarata <code>abstract</code> (o essere un trait).</li>
+<li>Una sottoclasse concreta deve <strong>implementare tutti</strong> i membri astratti, altrimenti è astratta a sua volta.</li>
+<li>Per implementare un membro astratto <code>override</code> è <strong>facoltativo</strong>; per ridefinire un membro già concreto è <strong>obbligatorio</strong>.</li>
+</ul>
+<h3 id="istanze-anonime-di-una-classe-astratta"><a class="header" href="#istanze-anonime-di-una-classe-astratta">Istanze anonime di una classe astratta</a></h3>
+<p>Si può creare un oggetto implementando al volo i membri mancanti:</p>
+<pre><code class="language-scala">val quadrato = new Forma("quadrato") {
+  val lati = 4
+  def area = 1.0
+}
+</code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="types"><a class="header" href="#types">Types</a></h1>
 <p>I tipi base sono quelli della JVM, ma Scala li rende <strong>oggetti uniformi con operatori-metodi</strong>.</p>
 <h2 id="type-hierarchy"><a class="header" href="#type-hierarchy">Type Hierarchy</a></h2>
-<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="scala/img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"><span class="img-wrapper"><img src="scala/img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"></span></label>
-La gerarchia dei tipi in scala è composta in questo modo</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="scala/img/Hierarchy.svg" alt="Gerarchia dei tipi in scala"><span class="img-wrapper"><img src="scala/img/Hierarchy.svg" alt="Gerarchia dei tipi in scala"></span></label></p>
+<p>La gerarchia dei tipi in scala è composta in questo modo</p>
 <ul>
 <li>Any, la radice della gerarchia
 <ul>
@@ -3029,6 +3150,48 @@ La gerarchia dei tipi in scala è composta in questo modo</p>
 <li>Le conversioni che allargano sono automatiche</li>
 <li>Quelle che restringono vanno chieste esplicitamente con <code>.toInt</code>, <code>.toLong</code> …</li>
 </ul>
+<h2 id="tipi-definiti-dallutente-1"><a class="header" href="#tipi-definiti-dallutente-1">Tipi definiti dall’utente</a></h2>
+<p>Oltre ai tipi predefiniti possiamo definirne di nuovi con <code>class</code>, <code>trait</code>, <code>object</code> e <code>case class</code>.</p>
+<p>Nella gerarchia:</p>
+<ul>
+<li>ogni classe o trait che definiamo è sottotipo di <code>AnyRef</code>, a meno che la classe estenda <code>AnyVal</code>;</li>
+<li><code>Null</code> è sottotipo di ogni tipo riferimento, quindi anche dei nostri;</li>
+<li><code>Nothing</code> è sottotipo di tutti.</li>
+</ul>
+<h3 id="alias-di-tipo"><a class="header" href="#alias-di-tipo">Alias di tipo</a></h3>
+<p><code>type</code> dà un nuovo nome a un tipo esistente, senza crearne uno nuovo:</p>
+<pre><code class="language-scala">type Punto = (Int, Int)
+ 
+def distanza(a: Punto, b: Punto): Double =
+  math.hypot(a._1 - b._1, a._2 - b._2)
+</code></pre>
+<p><code>Punto</code> e <code>(Int, Int)</code> sono lo stesso tipo: si possono usare in modo intercambiabile.</p>
+<h3 id="tipi-parametrici"><a class="header" href="#tipi-parametrici">Tipi parametrici</a></h3>
+<p>Una classe o un trait può dipendere da un altro tipo:</p>
+<pre><code class="language-scala">class Scatola[T](val contenuto: T)
+val s = new Scatola[Int](3)
+</code></pre>
+<p><code>Option[T]</code>, <code>List[T]</code> e <code>Map[K, V]</code> sono tipi parametrici.</p>
+<h3 id="tipi-strutturali"><a class="header" href="#tipi-strutturali">Tipi strutturali</a></h3>
+<p>Un tipo normale è identificato dal <strong>nome</strong>. Un <strong>tipo strutturale</strong> è identificato invece dalla sua <strong>struttura</strong>, cioè dai membri che offre: qualunque oggetto con quei membri è compatibile, senza dover dichiarare alcun legame di ereditarietà.</p>
+<pre><code class="language-scala">import scala.language.reflectiveCalls
+ 
+type Chiudibile = { def close(): Unit }
+ 
+def chiudi(r: Chiudibile): Unit = r.close()
+</code></pre>
+<p><code>chiudi</code> accetta qualunque oggetto che abbia un metodo <code>close(): Unit</code>, anche se le classi non hanno nulla in comune:</p>
+<pre><code class="language-scala">class Connessione { def close(): Unit = println("connessione chiusa") }
+class File        { def close(): Unit = println("file chiuso") }
+ 
+chiudi(new Connessione)
+chiudi(new File)
+</code></pre>
+<p>Se l’oggetto non ha il membro richiesto, il codice non compila.</p>
+<p>Su JVM la chiamata di un membro tramite tipo strutturale usa la <strong>reflection</strong>, quindi è più lenta di una chiamata normale. Per questo il compilatore richiede <code>import scala.language.reflectiveCalls</code> (altrimenti emette un <em>feature warning</em>).</p>
+<blockquote>
+<p>Permettono di può trattare in modo uniforme codice che non possiamo modificare (librerie esterne, classi Java) senza scrivere adattatori.</p>
+</blockquote>
 <h2 id="option"><a class="header" href="#option">Option</a></h2>
 <p><code>Option[T]</code> ha due sottotipi: <code>Some(valore)</code> e <code>None</code>.</p>
 <pre><code class="language-scala">def divide(a: Int, b: Int): Option[Int] =
@@ -3046,10 +3209,114 @@ capitali.get("Padania").getOrElse("Oops!")   // "Oops!"
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="traits"><a class="header" href="#traits">Traits</a></h1>
-<p>In Java una classe può implementare un numero arbitrario di interfacce. Questo è utile dato che ci permette di dichiarare che la classe
-espone multiple astrazioni.</p>
-<p>In molti casi le interfacce hanno sempre la stessa funzionalità, in cui parte è ortogonale ai membri della classe principale.
-Il termine <strong>mixin</strong> è usato per queste parti di codice riusabile.</p>
+<h2 id="motivazione"><a class="header" href="#motivazione">Motivazione</a></h2>
+<p>In Java una classe può implementare un numero arbitrario di interfacce. Questo è utile perché permette di dichiarare che la classe espone più astrazioni.</p>
+<p>Spesso però un’interfaccia richiede uno o pochi metodi la cui implementazione è quasi sempre la stessa: si finisce a riscrivere o copiare lo stesso codice, oppure a creare molte classi concrete che si intersecano.</p>
+<blockquote>
+<p>Il termine <strong>mixin</strong> indica queste parti di codice riusabile, componibili al momento della definizione della classe o dell’istanziazione.</p>
+</blockquote>
+<h2 id="teoria-dei-traits"><a class="header" href="#teoria-dei-traits">Teoria dei traits</a></h2>
+<h3 id="cosè-un-trait"><a class="header" href="#cosè-un-trait">Cos’è un trait</a></h3>
+<blockquote>
+<p>Un <strong>trait</strong> è un’unità di codice riusabile che incapsula <strong>metodi</strong> e <strong>campi</strong> e che può essere “mescolata” in una classe. Si definisce con la keyword <code>trait</code>.</p>
+</blockquote>
+<p>Può contenere:</p>
+<ul>
+<li>membri <strong>astratti</strong> (metodi, <code>val</code>, <code>var</code>, tipi senza definizione);</li>
+<li>membri <strong>concreti</strong> (metodi con corpo, campi inizializzati);</li>
+<li>stato (<code>var</code>, <code>val</code>, anche <code>private</code>).</li>
+</ul>
+<pre><code class="language-scala">trait Saluta {
+  val nome: String                              // astratto
+  def saluta(): Unit = println("Ciao " + nome)  // concreto
+}
+</code></pre>
+<p>Differenza rispetto a una classe astratta: una classe ha <strong>una sola</strong> superclasse, mentre può mescolare <strong>molti</strong> trait. Per questo i trait sono lo strumento di Scala per l’ereditarietà multipla di comportamento.</p>
+<h3 id="costruttori"><a class="header" href="#costruttori">Costruttori</a></h3>
+<ul>
+<li>I trait <strong>non</strong> supportano costruttori ausiliari né una lista di argomenti per il costruttore primario</li>
+<li>Il <strong>body</strong> del trait (tutto ciò che non è una definizione di metodo e inizializzazioni di <code>val</code>/<code>var</code>, ecc.) fa da costruttore: viene eseguito <strong>ogni volta che viene creata un’istanza</strong> di una classe che lo usa.</li>
+</ul>
+<h3 id="extends-e-with"><a class="header" href="#extends-e-with"><code>extends</code> e <code>with</code></a></h3>
+<p>I trait possono estendere classi e altri trait.</p>
+<ul>
+<li><code>extends</code> introduce il <strong>primo</strong> genitore della classe, <code>with</code> aggiunge i successivi.</li>
+<li>Dopo <code>extends</code> può esserci una classe (anche astratta) <strong>o</strong> un trait. Dopo <code>with</code> <strong>solo</strong> trait.</li>
+<li>Un trait che estende una classe (<code>trait T extends C</code>) impone che ogni classe che lo mescola abbia come superclasse <code>C</code> o una sua sottoclasse.</li>
+</ul>
+<h3 id="istanziazione"><a class="header" href="#istanziazione">Istanziazione</a></h3>
+<p>Un trait <strong>non può essere istanziato direttamente</strong>. Si possono però creare oggetti in due modi:</p>
+<ul>
+<li>
+<p>Classe anonima che estende <code>T</code></p>
+<pre><code class="language-scala">trait T { def saluta(): Unit }
+
+val a = new T { def saluta() = println("ciao") } 
+
+</code></pre>
+</li>
+<li>
+<p>Mixin al momento dell’istanza</p>
+<pre><code class="language-scala">class C {...}
+trait M {...}
+val b = new C with M   
+
+</code></pre>
+</li>
+</ul>
+<h3 id="ordine-di-inizializzazione"><a class="header" href="#ordine-di-inizializzazione">Ordine di inizializzazione</a></h3>
+<pre><code class="language-scala">trait T1 { println(" in T1: x = " + x); val x=1; println(" in T1: x = " + x) }
+trait T2 { println(" in T2: y = " + y); val y="T2"; println(" in T2: y = " + y) }
+class Base12 {
+  println(" in Base12: b = " + b); val b="Base12"; println(" in Base12: b = "+b)
+}
+class C12 extends Base12 with T1 with T2 {
+  println( " in C12: c = "+c); val c="C12"; println(" in C12: c = "+c)
+}
+println( "Creating C12:" ); new C12; println( "After Creating C12" )
+</code></pre>
+<p>L’output:</p>
+<pre><code>Creating C12:
+ in Base12: b = null
+ in Base12: b = Base12
+ in T1: x = 0
+ in T1: x = 1
+ in T2: y = null
+ in T2: y = T2
+ in C12: c = null
+ in C12: c = C12
+After Creating C12
+</code></pre>
+<p><strong>Ordine di costruzione:</strong></p>
+<ul>
+<li>prima la <strong>superclasse</strong> (<code>Base12</code>),</li>
+<li>poi i trait <strong>da sinistra a destra</strong> (<code>T1</code>, poi <code>T2</code>),</li>
+<li>infine il corpo della <strong>classe stessa</strong> (<code>C12</code>).</li>
+</ul>
+<p>Questo è l’ordine <strong>inverso</strong> rispetto alla linearizzazione usata per le chiamate a <code>super</code>.</p>
+<p>Perché si vedono <code>null</code> e <code>0</code>?</p>
+<ul>
+<li>I <code>val</code> vengono inizializzati <strong>nell’ordine in cui compaiono nel body</strong>. Un <code>println</code> che precede la dichiarazione vede il campo ancora al <strong>valore di default</strong> della JVM: <code>null</code> per i riferimenti (<code>String</code>), <code>0</code> per i numerici (<code>Int</code>), <code>false</code> per i booleani.</li>
+<li>Dopo la riga <code>val x = 1</code> il valore è quello vero.</li>
+</ul>
+<blockquote>
+<p>Se un trait usa nel proprio body un <code>val</code> che è astratto nel trait, e concreto nella classe che lo estende, durante l’inizializzazione del trait quel <code>val</code> vale ancora <code>null</code>/<code>0</code>, perché il body della classe non è stato eseguito.</p>
+</blockquote>
+<pre><code class="language-scala">trait Greeter { val name: String; println("Hello " + name.length) }
+class G extends Greeter { val name = "Ann" }
+new G // NullPointerException: name è ancora null quando Greeter si inizializza
+</code></pre>
+<p>Soluzioni: <code>lazy val</code>, <code>def</code>, oppure le <em>early definitions</em> (<code>new { val name = "Ann" } with Greeter</code>).</p>
+<h3 id="stackable-traits-e-abstract-override"><a class="header" href="#stackable-traits-e-abstract-override">Stackable traits e <code>abstract override</code></a></h3>
+<p>Consiste nell’<strong>impilare</strong> più trait che modificano lo stesso metodo, ognuno aggiungendo un pezzo di comportamento e delegando al successivo con <code>super</code>.</p>
+<p>Un trait può chiamare <code>super.m()</code> anche se nel suo genitore <code>m</code> è ancora <strong>astratto</strong>. In quel caso il metodo va marcato <code>abstract override</code>:</p>
+<ul>
+<li><code>override</code>: ridefinisce un metodo del genitore;</li>
+<li><code>abstract</code>: il <code>super.m()</code> che invoca non ha ancora un’implementazione, quindi il trait non è completo e va mescolato solo in classi che forniscono un <code>m</code> concreto.</li>
+</ul>
+<p>Senza <code>abstract</code> il compilatore dà errore: un <code>super.m()</code> su un metodo astratto non è ammesso a meno che il membro che lo contiene sia dichiarato <code>abstract override</code>.</p>
+<h2 id="esempio-il-bottone"><a class="header" href="#esempio-il-bottone">Esempio: il bottone</a></h2>
+<p>In questo esempio:</p>
 <pre><code class="language-Scala">class ButtonWithCallbacks(
     val label: String,
     val clickedCallbacks: List[() =&gt; Unit]) extends Widget {
@@ -3073,7 +3340,7 @@ Il termine <strong>mixin</strong> è usato per queste parti di codice riusabile.
 <p>La classe <code>ButtonWithCallbacks</code> gestisce sia le animazioni del bottone al momento del click che i callback. Questo viola il principio
 di <em>Single responsibility</em>. Vogliamo separare la logica del bottone (le animazioni) con la logica dei callback, quest’ultima è quella che
 chiamiamo mixin.</p>
-<h2 id="traits-come-mixins"><a class="header" href="#traits-come-mixins">Traits come mixins</a></h2>
+<h3 id="traits-come-mixins"><a class="header" href="#traits-come-mixins">Traits come mixins</a></h3>
 <p>Usiamo i trait per separare la logica dei callback con quella del bottone.</p>
 <p>Il bottone:</p>
 <pre><code class="language-Scala">class Button(val label: String) {
@@ -3101,14 +3368,13 @@ chiamiamo mixin.</p>
   }
 }
 </code></pre>
-<p>Usiamo la keyword <code>with</code> per aggiungere <code>Subject</code> alla classe, viene usato <code>extends</code> se il primo trait/classe parente</p>
 <p>Implementiamo una classe che osserva il bottone</p>
 <pre><code class="language-Scala">class ButtonCountObserver {
   var count = 0 
   def receiveUpdate(subject: Any) = count += 1 
 }
 </code></pre>
-<h2 id="stackable-traits"><a class="header" href="#stackable-traits">Stackable Traits</a></h2>
+<h3 id="stackable-traits"><a class="header" href="#stackable-traits">Stackable Traits</a></h3>
 <p>Introduciamo un altro trait <code>Clickable</code></p>
 <pre><code class="language-Scala">trait Clickable {
   def click()
@@ -3159,31 +3425,6 @@ non lo ha un membro. <code>click()</code> verrà legato al momento in cui viene 
 }
 </code></pre>
 <p>Il lookup dei metodi viene controllato da destra verso sinistra.</p>
-<h2 id="constructing-traits"><a class="header" href="#constructing-traits">Constructing Traits</a></h2>
-<p>I trait non supportano costruttori ausiliari ne una lista di argomenti per il costruttore primario. I trait possono estendere classi e altri tratti.
-Il body di un trait viene eseguito ogni volta che un’istanza che usa il tratto viene creata.</p>
-<pre><code class="language-Scala">trait T1 { println(" in T1: x = " + x); val x=1; println(" in T1: x = " + x) }
-trait T2 { println(" in T2: y = " + y); val y="T2"; println(" in T2: y = " + y) }
-class Base12 {
-  println(" in Base12: b = " + b); val b="Base12"; println(" in Base12: b = "+b)
-}
-class C12 extends Base12 with T1 with T2 {
-  println( " in C12: c = "+c); val c="C12"; println(" in C12: c = "+c)
-}
-println( "Creating C12:" ); new C12; println( "After Creating C12" )
-</code></pre>
-<p>L’output:</p>
-<pre><code>Creating C12: 
-    in Base12: b = null
-    in Base12: b = Base12
-    in T1: x = 0
-    in T1: x = 1
-    in T2: y = null
-    in T2: y = T2
-    in C12: c = null 
-    in C12: c = C12 
-After Creating C12
-</code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="advance-in-object-orientation"><a class="header" href="#advance-in-object-orientation">Advance in Object orientation</a></h1>
 <h2 id="class-vs-object-1"><a class="header" href="#class-vs-object-1"><code>class</code> vs <code>object</code></a></h2>
@@ -3198,6 +3439,17 @@ After Creating C12
 <li>è opzionale se si implementa un membro astratto.</li>
 <li>non si può usare se non si sta ridefinendo nulla.</li>
 </ul>
+<pre><code class="language-scala">trait Animale {
+  def verso: String                // astratto
+  def nome: String = "animale"     // concreto
+}
+
+class Pangolino extends Animale {
+  def verso = "pang?"                   // ok senza override
+  override def nome = "pangolino"       // obbligatorio: ridefinisce un concreto
+  override def vers = "x"               // ERRORE: non ridefinisce nulla (typo)
+}
+</code></pre>
 <p>I vantaggi di usare <code>override</code> sono:</p>
 <ul>
 <li>segnalare i membri scritti male che dovevano essere override (typo).</li>
@@ -3206,8 +3458,7 @@ After Creating C12
 <h3 id="metodi-concreti-e-astratti"><a class="header" href="#metodi-concreti-e-astratti">Metodi concreti e astratti</a></h3>
 <ul>
 <li>L’override si comporta come ci si aspetta.</li>
-<li><code>super</code> dà accesso al “genitore”, che è l’aggregazione della classe padre e di tutti i trait mixati.
-Quale implementazione venga chiamata dipende dalla <strong>linearizzazione</strong>.</li>
+<li><code>super</code> non indica “il padre” in senso stretto, ma il prossimo elemento nella linearizzazione, cioè l’aggregazione della superclasse e di tutti i trait mixati.</li>
 </ul>
 <h3 id="algoritmo-di-linearizzazione"><a class="header" href="#algoritmo-di-linearizzazione">Algoritmo di linearizzazione</a></h3>
 <p>Serve a stabilire l’ordine di risoluzione di <code>super</code> quando ci sono più trait mixati.</p>
@@ -3235,15 +3486,42 @@ Otteniamo <code>[D, C, A, B, A]</code></li>
 <li>Da sinistra a destra, rimuovi ogni tipo che ricompare più a destra: <code>[D, C, B, A]</code></li>
 <li>Si aggiungono <code>ScalaObject</code>, <code>AnyRef</code>, <code>Any</code>: <code>[D, C, B, A, ScalaObject, AnyRef, Any]</code></li>
 </ol>
+<p>La regola pratica per casi semplici è: si leggono i <code>with</code> da destra a sinistra: il più a destra esegue per primo, e il suo <code>super</code> va al precedente. Ogni tipo compare una sola volta.</p>
 <h3 id="override-dei-campi"><a class="header" href="#override-dei-campi">Override dei campi</a></h3>
 <ul>
 <li>Un <code>val</code> si ridefinisce con <code>override val</code>, sia da trait sia da classe.</li>
 <li>Un <code>var</code> <strong>non si ridefinisce</strong>: nella sottoclasse si assegna un nuovo valore nel corpo.</li>
 <li>Un <code>def</code> senza parametri può essere ridefinito da un <code>val</code>, ma non il contrario, perché un <code>val</code> è calcolato una sola volta.</li>
 </ul>
-<p>I campi di un trait vengono inizializzati prima di quelli della classe che lo estende.</p>
+<pre><code class="language-scala">class P { var v = 1; def area: Int = 10 }
+class Q extends P {
+  v = 5                       // assegno, non ridefinisco
+  override val area = 20      // def -&gt; val: ok
+}
+</code></pre>
+<p>I campi di un trait vengono inizializzati prima di quelli della classe che lo estende. Quindi un campo del trait che dipende da un membro astratto vede ancora il valore di default:</p>
+<pre><code class="language-scala">trait T {
+  val x: Int
+  val doppio = x * 2          // calcolato subito, x non è ancora assegnato
+}
+class K extends T { val x = 5 }
+
+new K().doppio                // 0, non 10!
+</code></pre>
+<p>Soluzioni: usare <code>lazy val doppio = x * 2</code> oppure <code>def doppio = x * 2</code>.</p>
 <h3 id="override-di-tipi-astratti"><a class="header" href="#override-di-tipi-astratti">Override di tipi astratti</a></h3>
 <p>Un tipo astratto è un segnaposto che la sottoclasse fissa. È un’alternativa ai generici: il tipo è un membro della classe, non un parametro.</p>
+<pre><code class="language-scala">trait Contenitore {
+  type Elemento
+  def aggiungi(e: Elemento): Unit
+}
+
+class ContenitoreInt extends Contenitore {
+  type Elemento = Int
+  private var xs = List.empty[Int]
+  def aggiungi(e: Int): Unit = xs = e :: xs
+}
+</code></pre>
 <h2 id="companion-objects"><a class="header" href="#companion-objects">Companion Objects</a></h2>
 <p>Una classe (o tipo) e un object con lo stesso nome nello stesso file/package sono companion.</p>
 <ul>
@@ -3251,12 +3529,45 @@ Otteniamo <code>[D, C, A, B, A]</code></li>
 <li>Scala non ha static: i membri “statici” vanno nel companion object.</li>
 <li>Classe e companion possono accedere ai rispettivi membri private.</li>
 </ul>
+<pre><code class="language-scala">class Punto(val x: Int, val y: Int) {
+  private val segreto = 42
+}
+object Punto {
+  def origine = new Punto(0, 0)          // "statico"
+  def leggi(p: Punto) = p.segreto        // accesso al private: ok
+}
+</code></pre>
 <h3 id="apply-costruire"><a class="header" href="#apply-costruire"><code>apply</code>: costruire</a></h3>
 <p>Quando un’espressione è seguita da parentesi con argomenti, il compilatore chiama <code>apply</code>.<br>Vale per oggetti e per istanze di classi che definiscono <code>apply</code>.</p>
+<pre><code class="language-scala">object Punto {
+  def apply(x: Int, y: Int) = new Punto(x, y)
+}
+val p = Punto(1, 2)             // = Punto.apply(1, 2)
+
+class Sommatore(n: Int) { def apply(x: Int) = x + n }
+val s = new Sommatore(3)
+s(4)                            // 7, cioè s.apply(4)
+</code></pre>
 <h3 id="unapply-estrarre"><a class="header" href="#unapply-estrarre"><code>unapply</code>: estrarre</a></h3>
 <p>Riceve l’oggetto e restituisce <code>Option</code> dei componenti (Some se il match riesce, None altrimenti).<br>È l’operazione inversa di <code>apply</code> e serve ai pattern.</p>
+<pre><code class="language-scala">object Punto {
+  def unapply(p: Punto): Option[(Int, Int)] = Some((p.x, p.y))
+}
+
+Punto(1, 2) match {
+  case Punto(a, b) =&gt; println(s"x=$a, y=$b")
+}
+</code></pre>
 <h3 id="unapplyseq-numero-variabile-di-elementi"><a class="header" href="#unapplyseq-numero-variabile-di-elementi"><code>unapplySeq</code>: numero variabile di elementi</a></h3>
 <p>Usato quando i componenti da estrarre sono una sequenza di lunghezza variabile.</p>
+<pre><code class="language-scala">object Parole {
+  def unapplySeq(s: String): Option[Seq[String]] = Some(s.split(" ").toSeq)
+}
+
+"uno due tre" match {
+  case Parole(primo, resto @ _*) =&gt; println(s"$primo / $resto")
+}
+</code></pre>
 <h2 id="case-classes"><a class="header" href="#case-classes">Case Classes</a></h2>
 <p>Classi che esportano i parametri del costruttore e offrono la decomposizione ricorsiva tramite pattern matching. Sono il modo tipico di definire algebraic data types.</p>
 <p>Il compilatore genera:</p>
@@ -3266,6 +3577,19 @@ Otteniamo <code>[D, C, A, B, A]</code></li>
 <li><code>copy</code>, che crea una copia modificando solo alcuni campi.</li>
 <li>Companion object con <code>apply</code> (niente new) e <code>unapply</code> (pattern matching).</li>
 </ul>
+<pre><code class="language-scala">sealed trait Forma
+case class Cerchio(r: Double) extends Forma
+case class Rettangolo(b: Double, h: Double) extends Forma
+
+def area(f: Forma): Double = f match {
+  case Cerchio(r)       =&gt; math.Pi * r * r
+  case Rettangolo(b, h) =&gt; b * h
+}
+
+Cerchio(1) == Cerchio(1)            // true (strutturale)
+Rettangolo(2, 3).copy(h = 5)        // Rettangolo(2.0,5.0)
+</code></pre>
+<p>Con <code>sealed</code> il compilatore avvisa se nel <code>match</code> manca un caso</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="dsl"><a class="header" href="#dsl">DSL</a></h1>
 <p>Un DSL (<em>Domain-specific Language</em>) è un linguaggio di programmazione che mima i termini, gli idiomi ed espressioni
@@ -3548,6 +3872,572 @@ questi passi:</p>
 <li><code>gross.addDeductionsPercentageOfGross(factor)</code></li>
 </ol>
 <p><code>DeductionCalculator.apply</code> non fa niente dato che tutto il lavoro è stato già fatto dal momento della sua chiamata.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="parser-combinators"><a class="header" href="#parser-combinators">Parser Combinators</a></h1>
+<ul>
+<li>Un <strong>parser</strong> è una funzione che accetta una stringa in input e restituisce una qualche struttura (ad es. un <em>parse tree</em>) che contiene il valore riconosciuto e l’eventuale input rimasto.</li>
+<li>Un <strong>parser combinator</strong> è una <strong>funzione di ordine superiore</strong> che accetta in input uno o più parser e restituisce un <strong>nuovo parser</strong>.<br>Quindi non dobbiamo scrivere da zero un parser per ogni possibile frase, ma costruiamo piccoli parser e li combiniamo per ottenere parser sempre più complessi.</li>
+</ul>
+<p>I parser combinators permettono una strategia di parsing a <strong>discesa ricorsiva</strong> (<em>recursive descent</em>).</p>
+<ul>
+<li>I parser sono “mattoncini” che si possono comporre tra loro.</li>
+<li>Un framework di combinatori rende facile comporre parser per gestire:
+<ul>
+<li>casi <strong>sequenziali</strong>;</li>
+<li>casi <strong>alternativi</strong>;</li>
+<li><strong>ripetizioni</strong>;</li>
+<li><strong>termini opzionali</strong>, ecc.</li>
+</ul>
+</li>
+</ul>
+<h2 id="come-si-definisce-un-parser-in-scala"><a class="header" href="#come-si-definisce-un-parser-in-scala">Come si definisce un parser in Scala</a></h2>
+<p>Si estende una classe della libreria <code>scala.util.parsing.combinator</code> e si scrive <strong>una <code>def</code> per ogni regola della grammatica</strong>:</p>
+<ul>
+<li>
+<p><code>RegexParsers</code>: base della libreria, salta automaticamente gli spazi bianchi tra i token e permette di usare stringhe e espressioni regolari come parser;</p>
+</li>
+<li>
+<p><code>JavaTokenParsers</code>: estende <code>RegexParsers</code> e aggiunge parser predefiniti per i token di Java, come</p>
+<ul>
+<li>
+<p><code>ident</code>: un <strong>identificatore</strong> Java.<br>Cattura un carattere iniziale valido per un identificatore Java (lettera, <code>_</code>, <code>$</code>) seguito da zero o più caratteri validi (lettere, cifre, <code>_</code>, <code>$</code>).<br>Esempi: <code>x</code>, <code>foo_bar</code>, <code>Name2</code>.</p>
+</li>
+<li>
+<p><code>wholeNumber</code>: un <strong>intero</strong> con segno <code>-</code> opzionale.<br>Esempi: <code>42</code>, <code>-7</code>. Non cattura il <code>+</code> iniziale.</p>
+</li>
+<li>
+<p><code>decimalNumber</code>: un <strong>numero decimale senza segno</strong>: cifre, con parte frazionaria opzionale, oppure solo parte frazionaria.<br>Esempi: <code>3</code>, <code>3.14</code>, <code>3.</code>, <code>.5</code>. Non cattura segno né esponente.</p>
+</li>
+<li>
+<p><code>floatingPointNumber</code>: un numero in <strong>virgola mobile</strong> completo: segno opzionale, parte decimale come sopra, esponente opzionale e suffisso opzionale.<br>Esempi: <code>-2.5</code>, <code>25.</code>, <code>1e10</code>, <code>3.0E-4</code>, <code>1.5f</code>.</p>
+</li>
+<li>
+<p><code>stringLiteral</code>: una <strong>stringa tra doppi apici</strong>. Cattura le virgolette di apertura e chiusura <strong>comprese</strong>, e tra di esse caratteri normali (esclusi <code>"</code>, <code>\</code> e i caratteri di controllo) oppure sequenze di escape (<code>\\</code>, <code>\'</code>, <code>\"</code>, <code>\b</code>, <code>\f</code>, <code>\n</code>, <code>\r</code>, <code>\t</code>, <code>\uXXXX</code>).<br>Esempio: <code>"Buck Trends"</code> viene catturato come <code>"Buck Trends"</code>, con le virgolette.</p>
+</li>
+</ul>
+<p>Restituiscono sempre stringhe</p>
+</li>
+</ul>
+<p>Le stringhe letterali (<code>"hello"</code>) e le regex (<code>"[a-z]+".r</code>) vengono convertite <strong>implicitamente</strong> in parser.</p>
+<pre><code class="language-scala">import scala.util.parsing.combinator._
+ 
+class Greetings extends JavaTokenParsers {
+  def greeting = "hello" ~ ident      // riconosce ad es. "hello world"
+}
+</code></pre>
+<h3 id="espressioni-regolari-regex"><a class="header" href="#espressioni-regolari-regex">Espressioni regolari (Regex)</a></h3>
+<p>Le <strong>espressioni regolari</strong> descrivono un modello di caratteri da riconoscere.</p>
+<p>In Scala:</p>
+<ul>
+<li><code>"[a-z]"</code> è una stringa che descrive un’espressione regolare;</li>
+<li><code>"[a-z]".r</code> converte la stringa in un oggetto di tipo <code>Regex</code>;</li>
+<li>nei Parser Combinators, una Regex viene convertita implicitamente in un parser.</li>
+</ul>
+<p>Alcuni esempi di sintassi Regex:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Regex</th><th>Significato</th></tr>
+</thead>
+<tbody>
+<tr><td><code>[a-z]</code></td><td>Una lettera minuscola dalla <code>a</code> alla <code>z</code></td></tr>
+<tr><td><code>[A-Z]</code></td><td>Una lettera maiuscola dalla <code>A</code> alla <code>Z</code></td></tr>
+<tr><td><code>[0-9]</code></td><td>Una cifra da <code>0</code> a <code>9</code></td></tr>
+<tr><td><code>[a-z]+</code></td><td>Una o più lettere minuscole</td></tr>
+<tr><td><code>[a-z]*</code></td><td>Zero o più lettere minuscole</td></tr>
+</tbody>
+</table>
+</div>
+<p>Esempio:</p>
+<pre><code class="language-scala">def letter = "[a-z]".r
+def letters = rep("[a-z]".r)
+</code></pre>
+<ul>
+<li><code>"[a-z]".r</code> riconosce una singola lettera minuscola;</li>
+<li><code>rep("[a-z]".r)</code> riconosce zero o più lettere minuscole.</li>
+</ul>
+<h2 id="combinatori-principali"><a class="header" href="#combinatori-principali">Combinatori principali</a></h2>
+<h3 id="composizione-sequenziale"><a class="header" href="#composizione-sequenziale">Composizione sequenziale</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Combinatore</th><th>Significato</th><th>Esempio generico</th></tr>
+</thead>
+<tbody>
+<tr><td><code>~</code></td><td><strong>mantiene</strong> i risultati di sinistra e destra di <code>~</code></td><td><code>def pair = ident ~ wholeNumber</code></td></tr>
+<tr><td><code>~&gt;</code></td><td><strong>scarta</strong> il risultato di sinistra</td><td><code>def hello = "hello" ~&gt; ident</code></td></tr>
+<tr><td><code>&lt;~</code></td><td><strong>scarta</strong> il risultato di destra</td><td><code>def inParens = "(" ~&gt; wholeNumber &lt;~ ")"</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Con <code>~</code> i risultati sono coppie <code>a ~ b</code>, che si destrutturano con un pattern <code>case a ~ b =&gt; ...</code>.</p>
+<p>Gli elementi che sopravvivono posso essere ulteriormente processati.<br>Regola pratica: la “freccia” punta dal lato del risultato che si <strong>vuole tenere</strong>.</p>
+<h3 id="composizione-alternativa"><a class="header" href="#composizione-alternativa">Composizione alternativa</a></h3>
+<ul>
+<li><code>|</code> esprime che due parser sono <strong>alternativi</strong>. Le alternative sono provate <strong>in ordine</strong> e vince la prima che ha successo:</li>
+</ul>
+<pre><code class="language-scala">def bool = "true" | "false"
+def sign = "+" | "-"
+</code></pre>
+<p>Attenzione all’ordine: se un’alternativa è prefisso di un’altra (ad es. <code>"day" | "days"</code>), va messa <strong>dopo</strong> quella più lunga (<code>"days" | "day"</code>), altrimenti la prima vince e il resto dell’input non viene consumato.</p>
+<h3 id="composizione-ripetitiva"><a class="header" href="#composizione-ripetitiva">Composizione ripetitiva</a></h3>
+<p>Questi combinatori servono quando un elemento può ripetersi.</p>
+<ul>
+<li><code>rep(p)</code> riconosce <strong>zero o più</strong> ripetizioni di <code>p</code>,</li>
+<li><code>rep1(p)</code> <strong>una o più</strong>;</li>
+<li><code>repsep(p, sep)</code> riconosce zero o più <code>p</code> <strong>separati</strong> da <code>sep</code>.</li>
+</ul>
+<pre><code class="language-scala">def numbers = "[" ~&gt; repsep(wholeNumber, ",") &lt;~ "]"   // [1, 2, 3]  oppure  []
+def word    = rep1("[a-z]".r)                          // una o più lettere
+</code></pre>
+<h3 id="termini-opzionali"><a class="header" href="#termini-opzionali">Termini opzionali</a></h3>
+<p>Da usare quando sappiamo che un elemento può esserci oppure no:</p>
+<ul>
+<li><code>opt(p)</code> riconosce <code>p</code> <strong>zero o una volta</strong> (il risultato è un <code>Option</code>):</li>
+</ul>
+<pre><code class="language-scala">def signed = opt("-") ~ wholeNumber                    // 42  oppure  -42
+</code></pre>
+<h3 id="trasformare-i-risultati-"><a class="header" href="#trasformare-i-risultati-">Trasformare i risultati: <code>^^</code></a></h3>
+<p>Permette di trasformare il risultato del parsing.</p>
+<ul>
+<li><code>p ^^ f</code> applica la funzione <code>f</code> al risultato di <code>p</code> <strong>se ha successo</strong>. Serve a convertire il testo riconosciuto in valori o oggetti utili.</li>
+</ul>
+<pre><code class="language-scala">def number = wholeNumber ^^ { _.toInt }                // Parser[Int]
+</code></pre>
+<h3 id="esempio-calcolatrice"><a class="header" href="#esempio-calcolatrice">Esempio calcolatrice</a></h3>
+<p>La grammatica</p>
+<pre><code>expr   = term { ( + | - ) term }
+term   = factor { * factor }
+factor = number | ( expr )
+</code></pre>
+<p>diventa direttamente codice Scala, usando <code>^^</code> per calcolare il valore <strong>mentre si fa il parsing</strong>:</p>
+<pre><code class="language-scala">class Calc extends JavaTokenParsers {
+  def expr: Parser[Int] =
+    term ~ rep("+" ~&gt; term | "-" ~&gt; term ^^ { n =&gt; -n }) ^^ {
+      case t ~ ts =&gt; t + ts.sum
+    }
+ 
+  def term: Parser[Int] =
+    factor ~ rep("*" ~&gt; factor) ^^ {
+      case f ~ fs =&gt; f * fs.product
+    }
+ 
+  def factor: Parser[Int] =
+    wholeNumber ^^ { _.toInt } | "(" ~&gt; expr &lt;~ ")"
+}
+</code></pre>
+<h3 id="ordine-di-esecuzione-lalbero-di-parsing"><a class="header" href="#ordine-di-esecuzione-lalbero-di-parsing">Ordine di esecuzione: l’albero di parsing</a></h3>
+<p>Il parser è un <strong>albero di sotto-parser</strong> e viene eseguito in <strong>discesa ricorsiva</strong>: si parte dalla regola iniziale, si scende nei sotto-parser e si consuma l’input da <strong>sinistra a destra</strong>. Il valore di ogni nodo risale poi verso il padre.</p>
+<p>Regole di esecuzione dei combinatori:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Combinatore</th><th>Come viene eseguito</th></tr>
+</thead>
+<tbody>
+<tr><td><code>a ~ b</code></td><td>esegue <code>a</code>; solo se ha successo esegue <code>b</code> sull’input rimasto</td></tr>
+<tr><td><code>a | b</code></td><td>prova <code>a</code>; solo se <strong>fallisce</strong> prova <code>b</code> dallo <strong>stesso punto</strong> di partenza (<em>backtracking</em>)</td></tr>
+<tr><td><code>rep(p)</code></td><td>ripete <code>p</code> finché ha successo; al primo fallimento si ferma <strong>senza errore</strong></td></tr>
+<tr><td><code>p ^^ f</code></td><td>esegue <code>p</code>; se ha successo applica <code>f</code> al suo risultato</td></tr>
+</tbody>
+</table>
+</div>
+<p>Esempio: <code>expr</code> su <code>2 + 3 * 4</code>.</p>
+<pre><code>expr
+├─ term                                          ← primo operando
+│   ├─ factor
+│   │   └─ wholeNumber cattura "2"  →  ^^ toInt  →  2
+│   ├─ rep("*" ~&gt; factor)
+│   │   └─ giro 1: "*" non combacia con "+"  →  fallisce  →  rep si ferma: List()
+│   └─ ^^ { f ~ fs =&gt; f * fs.product }           →  2 * 1 = 2
+│
+├─ rep("+" ~&gt; term | "-" ~&gt; term ^^ neg)         ← resto dell'espressione
+│   ├─ giro 1
+│   │   └─ "+" ~&gt; term
+│   │       ├─ "+" combacia (scartato)
+│   │       └─ term
+│   │           ├─ factor → "3" → ^^ toInt → 3
+│   │           ├─ rep("*" ~&gt; factor)
+│   │           │   ├─ giro 1: "*" combacia, factor → "4" → 4
+│   │           │   └─ giro 2: input finito  →  fallisce  →  rep si ferma: List(4)
+│   │           └─ ^^ { f ~ fs =&gt; f * fs.product }  →  3 * 4 = 12
+│   └─ giro 2: "+" fallisce, "-" fallisce (input finito)  →  rep si ferma
+│       risultato di rep: List(12)
+│
+└─ ^^ { t ~ ts =&gt; t + ts.sum }                   →  2 + 12 = 14
+</code></pre>
+<h4 id="costruzione-e-esecuzione-sono-due-fasi-diverse"><a class="header" href="#costruzione-e-esecuzione-sono-due-fasi-diverse">Costruzione e esecuzione sono due fasi diverse</a></h4>
+<ul>
+<li><strong>Costruzione</strong>: quando Scala valuta le <code>def</code>, costruisce soltanto l’albero di oggetti parser. Qui conta la precedenza degli operatori di Scala (<code>~</code> più forte di <code>^^</code>, che è più forte di <code>|</code>), che decide come i parser sono annidati. Non viene letto nessun input.</li>
+<li><strong>Esecuzione</strong>: solo con <code>parseAll</code> l’albero viene percorso sull’input, nell’ordine descritto sopra.</li>
+</ul>
+<p>Gli argomenti dei combinatori sono passati <strong>per nome</strong> (<em>by-name</em>) e valutati solo quando servono: per questo le regole ricorsive (<code>expr</code> → <code>term</code> → <code>factor</code> → <code>expr</code>) non vanno in ciclo infinito in fase di costruzione.</p>
+<h4 id="attenzione-agli-effetti-collaterali"><a class="header" href="#attenzione-agli-effetti-collaterali">Attenzione agli effetti collaterali</a></h4>
+<p>Un’azione <code>^^</code> scatta quando <em>il suo</em> parser ha successo, anche se la sequenza che la contiene fallisce più avanti e <code>|</code> torna indietro a provare un’altra alternativa. Gli effetti collaterali già eseguiti (assegnazioni a variabili) <strong>non vengono annullati</strong>.</p>
+<h2 id="usare-il-parser"><a class="header" href="#usare-il-parser">Usare il parser</a></h2>
+<pre><code class="language-scala">val p = new Calc
+p.parseAll(p.expr, "2 + 3 * 4") match {
+  case p.Success(r, _) =&gt; println(r)          // 14
+  case x               =&gt; println(x)          // errore
+}
+</code></pre>
+<ul>
+<li><code>parseAll</code> è definito in una classe padre: riceve un <strong>parser</strong> (qui <code>p.expr</code>) e la <strong>stringa da analizzare</strong>, e richiede che l’<strong>intero input</strong> venga consumato. Esiste anche <code>parse</code>, che accetta anche un input solo parzialmente consumato.</li>
+<li>Se il parsing riesce, il risultato è un’istanza di <code>p.Success[+T]</code>, una <strong>case class</strong> dichiarata nel trait <code>Parsers</code>.</li>
+<li>Il prefisso <code>p.</code> indica che <code>p.Success</code> è un <strong>path-dependent type</strong>: permette di distinguere i risultati di due parser diversi.</li>
+<li><code>Success</code> ha due campi:
+<ol>
+<li>il <strong>risultato</strong> del parsing (di tipo <code>T</code>);</li>
+<li>l’<strong>input rimanente</strong> (normalmente vuoto con <code>parseAll</code>).</li>
+</ol>
+</li>
+<li>Se il parsing fallisce, il risultato è un’istanza di <code>p.NoSuccess</code> (cioè <code>p.Failure</code> o <code>p.Error</code>), che contiene un <strong>messaggio d’errore</strong> e l’<strong>input non consumato</strong> nel punto del fallimento.</li>
+</ul>
+<h3 id="tipi-di-parser-e-risultati-sessione-repl"><a class="header" href="#tipi-di-parser-e-risultati-sessione-repl">Tipi di parser e risultati (sessione REPL)</a></h3>
+<p>Il tipo di un parser dipende dai combinatori usati:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Espressione</th><th>Tipo del risultato</th></tr>
+</thead>
+<tbody>
+<tr><td><code>"hello"</code></td><td><code>String</code></td></tr>
+<tr><td><code>a ~ b</code></td><td><code>A ~ B</code> (coppia)</td></tr>
+<tr><td><code>a ~&gt; b</code> / <code>a &lt;~ b</code></td><td>tipo di <code>b</code> / tipo di <code>a</code></td></tr>
+<tr><td><code>a | b</code></td><td>tipo comune di <code>a</code> e <code>b</code></td></tr>
+<tr><td><code>rep(p)</code>, <code>repsep(p, s)</code></td><td><code>List[P]</code></td></tr>
+<tr><td><code>opt(p)</code></td><td><code>Option[P]</code></td></tr>
+<tr><td><code>p ^^ f</code></td><td>tipo restituito da <code>f</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-scala">scala&gt; val p = new Greetings
+ 
+scala&gt; p.greeting
+val res0: p.Parser[String ~ String] = Parser (~)
+ 
+scala&gt; p.parseAll(p.greeting, "hello world")
+val res1: p.ParseResult[String ~ String] = [1.12] parsed: (hello~world)
+</code></pre>
+<ul>
+<li><code>[1.12]</code> indica la posizione (riga.colonna) raggiunta dal parser dopo aver consumato l’input.</li>
+<li>In caso di fallimento il <code>ParseResult</code> è un <code>Failure</code> con la posizione e <strong>cosa ci si aspettava</strong> (ad es. <code>'hello' expected but ... found</code>), seguita dalla riga di input con un <code>^</code> sul punto dell’errore.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="external-domain-specific-language"><a href="#external-domain-specific-language" class="header">External Domain Specific Language</a></h1>
+<h2 id="come-si-realizza-un-external-dsl"><a class="header" href="#come-si-realizza-un-external-dsl">Come si realizza un external DSL</a></h2>
+<p>Gli ingredienti, in ordine:</p>
+<ol>
+<li><strong>Grammatica</strong>: definisce quali frasi appartengono al linguaggio (terminali, non terminali, sequenze, alternative, ripetizioni).</li>
+<li><strong>Parser</strong>: legge il testo e verifica che rispetti la grammatica.</li>
+<li><strong>Semantica</strong>: dà un significato alle frasi riconosciute, calcolando un risultato (<em>interpretazione</em>) o producendo altro codice (<em>generazione</em>).</li>
+</ol>
+<h3 id="dove-si-mette-la-semantica"><a class="header" href="#dove-si-mette-la-semantica">Dove si mette la semantica</a></h3>
+<ul>
+<li><strong>Struttura intermedia</strong>: il parser costruisce un <em>parse tree</em> o un <em>AST</em>, che viene poi visitato per interpretare o generare codice. Separa bene sintassi e semantica.</li>
+<li><strong>Azioni semantiche durante il parsing</strong> (<em>syntax-directed</em>): ogni regola, appena riconosciuta, calcola subito il proprio valore. È quello che fa <code>^^</code> e che si usa nella versione finale del caso di studio: più compatto, ma le regole sono più accoppiate.</li>
+</ul>
+<p>Il caso di studio procede in due passi, come nelle slide: prima un parser <strong>solo sintattico</strong>, poi la stessa grammatica <strong>con la semantica</strong>.</p>
+<h2 id="caso-di-studio-il-dsl-paycheck"><a class="header" href="#caso-di-studio-il-dsl-paycheck">Caso di studio: il DSL <code>paycheck</code></a></h2>
+<p>Un DSL per generare le buste paga di un dipendente, implementato con i parser combinators di Scala.</p>
+<p>Esempio di programma scritto nel DSL:</p>
+<pre><code>paycheck for employee "Buck Trends" is salary for 2 weeks minus deductions for {
+    federal income tax             is   25. percent of gross,
+    state income tax               is    5. percent of gross,
+    insurance premiums             are 500. in gross currency,
+    retirement fund contributions  are  10. percent of gross
+}
+</code></pre>
+<h3 id="la-grammatica"><a class="header" href="#la-grammatica">La grammatica</a></h3>
+<p>Notazione:</p>
+<ul>
+<li><code>|</code> indica le <strong>alternative</strong>;</li>
+<li><code>•</code> le <strong>sequenze</strong>;</li>
+<li><code>{ ... }</code> le <strong>ripetizioni</strong>;</li>
+<li><code>ε</code> la stringa vuota;</li>
+<li><span style="color:red">Le parole in rosso</span> che compaiono come termini del linguaggio sono <strong>terminali</strong>;</li>
+<li>gli altri nomi sono <strong>non terminali</strong>.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td><code>paycheck</code></td><td><code>empl • gross • deduct</code></td></tr>
+<tr><td><code>empl</code></td><td><span style="color:red">paycheck</span> • <span style="color:red">for</span> • <span style="color:red">employee</span> • <code>employeeName</code></td></tr>
+<tr><td><code>gross</code></td><td><span style="color:red">is</span> • <span style="color:red">salary</span> • <span style="color:red">for</span> • <code>duration</code></td></tr>
+<tr><td><code>deduct</code></td><td><span style="color:red">minus</span> • <span style="color:red">deductions</span> • <span style="color:red">for</span> • <span style="color:red">{</span> • <code>deductItems</code> • <span style="color:red">}</span></td></tr>
+<tr><td><code>employeeName</code></td><td><span style="color:red">“</span> • <code>name</code> • <span style="color:red">␣</span> • <code>name</code> • <span style="color:red">”</span></td></tr>
+<tr><td><code>name</code></td><td><span style="color:red">…</span></td></tr>
+<tr><td><code>duration</code></td><td><code>decimalNumber • weeksDays</code></td></tr>
+<tr><td><code>weeksDays</code></td><td><span style="color:red">week</span> | <span style="color:red">weeks</span> | <span style="color:red">day</span> | <span style="color:red">days</span></td></tr>
+<tr><td><code>deductItems</code></td><td><code>deductItem</code> { • <span style="color:red">,</span> • <code>deductItem</code> } | <code>ε</code></td></tr>
+<tr><td><code>deductItem</code></td><td><code>deductKind • deductAmount</code></td></tr>
+<tr><td><code>deductKind</code></td><td><code>tax</code> | <code>insurance</code> | <code>retirement</code></td></tr>
+<tr><td><code>tax</code></td><td><code>fedState</code> • <span style="color:red">income</span> • <span style="color:red">tax</span></td></tr>
+<tr><td><code>fedState</code></td><td><span style="color:red">federal</span> | <span style="color:red">state</span></td></tr>
+<tr><td><code>insurance</code></td><td><span style="color:red">insurance</span> • <span style="color:red">premiums</span></td></tr>
+<tr><td><code>retirement</code></td><td><span style="color:red">retirement</span> • <span style="color:red">fund</span> • <span style="color:red">contributions</span></td></tr>
+<tr><td><code>deductAmount</code></td><td><code>percentage</code> | <code>amount</code></td></tr>
+<tr><td><code>percentage</code></td><td><code>toBe</code> • <code>doubleNumber</code> • <span style="color:red">percent</span> • <span style="color:red">of</span> • <span style="color:red">gross</span></td></tr>
+<tr><td><code>amount</code></td><td><code>toBe</code> • <code>doubleNumber</code> • <span style="color:red">in</span> • <span style="color:red">gross</span> • <span style="color:red">currency</span></td></tr>
+<tr><td><code>toBe</code></td><td><span style="color:red">is</span> | <span style="color:red">are</span></td></tr>
+<tr><td><code>decimalNumber</code></td><td><span style="color:red">…</span></td></tr>
+<tr><td><code>doubleNumber</code></td><td><span style="color:red">…</span></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="dalla-grammatica-ai-combinatori"><a class="header" href="#dalla-grammatica-ai-combinatori">Dalla grammatica ai combinatori</a></h3>
+<p>La traduzione è quasi meccanica:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Nella grammatica</th><th>Nel parser Scala</th></tr>
+</thead>
+<tbody>
+<tr><td>non terminale <code>x = ...</code></td><td>una <code>def x = ...</code></td></tr>
+<tr><td>terminale <code>for</code></td><td>la stringa letterale <code>"for"</code> (convertita implicitamente in parser)</td></tr>
+<tr><td>sequenza <code>a • b</code></td><td><code>a ~ b</code>; con <code>~&gt;</code> / <code>&lt;~</code> si <strong>scarta</strong> il lato che non serve</td></tr>
+<tr><td>alternativa <code>a | b</code></td><td><code>a | b</code></td></tr>
+<tr><td>ripetizione <code>{ ... }</code></td><td><code>rep</code> / <code>repsep</code></td></tr>
+<tr><td>opzionale / <code>ε</code></td><td><code>opt</code> (qui non serve: <code>repsep</code> ammette anche la lista vuota)</td></tr>
+<tr><td><code>decimalNumber</code>, <code>doubleNumber</code>, <code>employeeName</code></td><td>parser predefiniti di <code>JavaTokenParsers</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="prima-versione-del-parser-solo-sintassi"><a class="header" href="#prima-versione-del-parser-solo-sintassi">Prima versione del parser (solo sintassi)</a></h3>
+<pre><code class="language-scala">package payroll
+package pcdsl
+ 
+import scala.util.parsing.combinator._
+import Type2Money._
+ 
+class PayrollParserCombinatorsV1 extends JavaTokenParsers {
+  def paycheck     = empl ~ gross ~ deduct
+  def empl         = "paycheck" ~&gt; "for" ~&gt; "employee" ~&gt; employeeName
+  def gross        = "is" ~&gt; "salary" ~&gt; "for" ~&gt; duration
+  def deduct       = "minus" ~&gt; "deductions" ~&gt; "for" ~&gt; "{" ~&gt; deductItems &lt;~ "}"
+  def employeeName = stringLiteral             // da JavaTokenParsers
+  def duration     = decimalNumber ~ weeksDays // decimalNumber da JavaTokenParsers
+  def weeksDays    = "weeks" | "week" | "days" | "day"
+  def deductItems  = repsep(deductItem, ",")
+  def deductItem   = deductKind ~&gt; deductAmount
+  def deductKind   = tax | insurance | retirement
+  def tax          = fedState &lt;~ "income" &lt;~ "tax"
+  def fedState     = "federal" | "state"
+  def insurance    = "insurance" ~&gt; "premiums"
+  def retirement   = "retirement" ~&gt; "fund" ~&gt; "contributions"
+  def deductAmount = percentage | amount
+  def percentage   = toBe ~&gt; doubleNumber &lt;~ "percent" &lt;~ "of" &lt;~ "gross"
+  def amount       = toBe ~&gt; doubleNumber &lt;~ "in" &lt;~ "gross" &lt;~ "currency"
+  def toBe         = "is" | "are"
+  def doubleNumber = floatingPointNumber       // da JavaTokenParsers
+}
+</code></pre>
+<ul>
+<li><code>employeeName = stringLiteral</code>: il nome è tra virgolette nel DSL (e <code>stringLiteral</code> cattura anche le virgolette);</li>
+<li><code>duration</code> usa <code>decimalNumber</code> (un numero senza segno basta per <code>2 weeks</code>);</li>
+<li>gli importi usano <code>floatingPointNumber</code>, che accetta anche il punto finale: per questo <code>25.</code> è valido nel DSL;</li>
+<li>in <code>weeksDays</code> le forme plurali vanno <strong>prima</strong> delle singolari (<code>"weeks" | "week"</code>): le alternative si provano in ordine e vince la prima che ha successo, quindi con <code>"week"</code> davanti il <code>s</code> di <code>weeks</code> resterebbe non consumato. (La grammatica della slide elenca prima le forme singolari, ma è una notazione astratta; nel codice conta l’ordine.)</li>
+</ul>
+<h3 id="usare-il-parser-1"><a class="header" href="#usare-il-parser-1">Usare il parser</a></h3>
+<pre><code class="language-scala">val p = new PayrollParserCombinatorsV1
+p.parseAll(p.paycheck, input) match {
+  case p.Success(r, _) =&gt; ...
+  case x               =&gt; ...
+}
+</code></pre>
+<ul>
+<li><code>parseAll</code> riceve un parser (qui <code>p.paycheck</code>) e la stringa da analizzare, e richiede che l’<strong>intero input</strong> venga consumato;</li>
+<li>in caso di successo il risultato è un <code>p.Success[+T]</code>, con il <strong>valore</strong> del parsing e l’<strong>input rimanente</strong> (di norma vuoto);</li>
+<li>il prefisso <code>p.</code> indica un <strong>path-dependent type</strong>: distingue i risultati di due parser diversi;</li>
+<li>in caso di fallimento il risultato è un <code>p.NoSuccess</code> (<code>p.Failure</code> o <code>p.Error</code>), con <strong>messaggio d’errore</strong> e <strong>input non consumato</strong> nel punto del fallimento.</li>
+</ul>
+<h3 id="provare-il-parser-sessione-repl"><a class="header" href="#provare-il-parser-sessione-repl">Provare il parser (sessione REPL)</a></h3>
+<p>Quali sono i tipi dei parser e dei risultati?</p>
+<pre><code class="language-scala">scala&gt; import scala.util.parsing.combinator._
+scala&gt; import payroll.pcdsl._
+scala&gt; val p = new PayrollParserCombinatorsV1
+ 
+scala&gt; p.empl
+val res0: p.Parser[String] = Parser (~&gt;)
+ 
+scala&gt; p.weeksDays
+val res1: p.Parser[String] = Parser (|)
+ 
+scala&gt; p.paycheck
+val res2: p.Parser[String ~ (String ~ String) ~ List[String]] = Parser (~)
+ 
+scala&gt; p.parseAll(p.weeksDays, "weeks")
+val res3: p.ParseResult[String] = [1.6] parsed: weeks
+</code></pre>
+<p>Il tipo di <code>p.paycheck</code> riflette la struttura: <code>~</code> produce coppie (associative a sinistra), <code>~&gt;</code>/<code>&lt;~</code> scartano un lato, <code>repsep</code> produce una <code>List</code>.</p>
+<p><strong>Input corretto</strong></p>
+<pre><code class="language-scala">scala&gt; val input = """paycheck for employee "Buck Trends"
+     | is salary for 2 weeks minus deductions for {}"""
+ 
+scala&gt; p.parseAll(p.paycheck, input)
+val res4: p.ParseResult[String ~ (String ~ String) ~ List[String]] =
+  [1.82] parsed: (("Buck Trends"~(2~weeks))~List())
+</code></pre>
+<p>Il risultato è ancora <strong>testo “impacchettato”</strong> in coppie: finora il parser dice solo <em>se</em> il programma è corretto, non <em>cosa significa</em>.</p>
+<p><strong>Input errato</strong> (<code>employe</code> invece di <code>employee</code>)</p>
+<pre><code>[1.14] failure: 'employee' expected but 'e' found
+ 
+paycheck for employe "Buck Trends"
+             ^
+</code></pre>
+<p>Il messaggio d’errore indica <strong>posizione</strong> e <strong>cosa ci si aspettava</strong>: un buon motivo per usare un parser strutturato invece di espressioni regolari improvvisate.</p>
+<hr>
+<h2 id="dare-una-semantica-al-dsl"><a class="header" href="#dare-una-semantica-al-dsl">Dare una semantica al DSL</a></h2>
+<p>Mentre si analizza il DSL bisogna:</p>
+<ol>
+<li><strong>cercare il dipendente</strong> per nome;</li>
+<li><strong>recuperare il suo stipendio lordo</strong> per il periodo indicato;</li>
+<li><strong>calcolare le trattenute</strong>.</li>
+</ol>
+<p>Al termine il parser deve restituire una <strong>coppia</strong> <code>(Employee, Paycheck)</code>.</p>
+<p>Lo strumento è il combinatore <code>^^</code>: <code>p1 ^^ f1</code> applica <code>f1</code> al risultato di <code>p1</code> quando ha successo. Per questo la nuova versione è un’<strong>evoluzione</strong> della precedente, che parte da quale dovrebbe essere il risultato finale:</p>
+<pre><code class="language-scala">def paycheck = empl ~ gross ~ deduct ^^ { case e ~ g ~ d =&gt; (e, Paycheck(g, g - d, d)) }
+</code></pre>
+<h3 id="codice-completo"><a class="header" href="#codice-completo">Codice completo</a></h3>
+<pre><code class="language-scala">package payroll
+package pcdsl
+ 
+import scala.util.parsing.combinator._
+import Type2Money._
+ 
+class UnknownEmployee(name: Name) extends RuntimeException(name.toString)
+ 
+class PayrollParserCombinators(val employees: Map[Name, Employee]) extends JavaTokenParsers {
+  var currentEmployee: Employee = null
+  var grossAmount: Money = Money(0)
+ 
+  /** @return Parser[(Employee, Paycheck)] */
+  def paycheck = empl ~ gross ~ deduct ^^ {
+    case e ~ g ~ d =&gt; (e, Paycheck(g, g - d, d))
+  }
+ 
+  /** @return Parser[Employee] */
+  def empl = "paycheck" ~&gt; "for" ~&gt; "employee" ~&gt; employeeName ^^ { name =&gt;
+    val names = name.substring(1, name.length - 1).split(" ")
+    val n = Name(names(0), names(1))
+    if (!employees.contains(n)) throw new UnknownEmployee(n)
+    currentEmployee = employees(n); currentEmployee
+  }
+ 
+  /** @return Parser[Money] */
+  def gross = "is" ~&gt; "salary" ~&gt; "for" ~&gt; duration ^^ {
+    dur =&gt; grossAmount = salaryForDays(dur); grossAmount
+  }
+ 
+  def deduct = "minus" ~&gt; "deductions" ~&gt; "for" ~&gt; "{" ~&gt; deductItems &lt;~ "}"
+ 
+  /** "stringLiteral" fornito da JavaTokenParsers; @return Parser[String] */
+  def employeeName = stringLiteral
+ 
+  /** "decimalNumber" fornito da JavaTokenParsers; @return Parser[Int] */
+  def duration = decimalNumber ~ weeksDays ^^ {
+    case n ~ factor =&gt; n.toInt * factor
+  }
+ 
+  def weeksDays = weeks | days
+  def weeks = "weeks?".r ^^ { _ =&gt; 5 }
+  def days  = "days?".r  ^^ { _ =&gt; 1 }
+ 
+  /** @return Parser[Money] */
+  def deductItems = repsep(deductItem, ",") ^^ { items =&gt; items.foldLeft(Money(0)) { _ + _ } }
+ 
+  def deductItem   = deductKind ~&gt; deductAmount
+  def deductKind   = tax | insurance | retirement
+  def tax          = fedState &lt;~ "income" &lt;~ "tax"
+  def fedState     = "federal" | "state"
+  def insurance    = "insurance" ~&gt; "premiums"
+  def retirement   = "retirement" ~&gt; "fund" ~&gt; "contributions"
+  def deductAmount = percentage | amount
+ 
+  def percentage = toBe ~&gt; doubleNumber &lt;~ "percent" &lt;~ "of" &lt;~ "gross" ^^ {
+    percentage =&gt; grossAmount * (percentage / 100.0)
+  }
+  def amount = toBe ~&gt; doubleNumber &lt;~ "in" &lt;~ "gross" &lt;~ "currency" ^^ { Money(_) }
+ 
+  def toBe         = "is" | "are"
+  def doubleNumber = floatingPointNumber ^^ { _.toDouble }
+ 
+  def salaryForDays(days: Int) = (currentEmployee.annualGrossSalary / 260.0) * days
+}
+</code></pre>
+<ul>
+<li><strong>Dipendenti noti</strong>: per semplicità il parser riceve una <code>Map[Name, Employee]</code>.</li>
+<li><strong>Stato mutabile</strong>: <code>currentEmployee</code> e <code>grossAmount</code> memorizzano il dipendente in elaborazione e il suo lordo per il periodo; servono perché le regole successive (es. <code>percentage</code>) usano valori calcolati da regole precedenti. Funziona perché le azioni <code>^^</code> scattano <strong>da sinistra a destra</strong> man mano che il parsing avanza: <code>empl</code> prima di <code>gross</code>, <code>gross</code> prima di <code>deduct</code>.</li>
+<li><strong>Risultato finale</strong>: <code>paycheck</code> restituisce <code>(Employee, Paycheck)</code>, dove <code>Paycheck(g, g - d, d)</code> contiene lordo, netto e trattenute.</li>
+<li><strong><code>empl</code></strong>: toglie le virgolette, separa nome e cognome, costruisce un <code>Name</code>; se non è nella mappa lancia <code>UnknownEmployee</code>.</li>
+<li><strong><code>duration</code></strong>: <code>weeks</code> e <code>days</code> <strong>ignorano la stringa riconosciuta</strong> e restituiscono un <strong>fattore moltiplicativo</strong> (5 giorni per settimana, 1 per giorno); <code>duration</code> lo moltiplica per il numero ottenendo i giorni totali. Le regex <code>"weeks?".r</code> e <code>"days?".r</code> accettano singolare e plurale, quindi qui l’ordine delle alternative non è un problema.</li>
+<li><strong><code>gross</code></strong>: <code>salaryForDays</code> calcola <code>stipendio annuo / 260 × giorni</code> (260 = giorni lavorativi annui).</li>
+<li><strong><code>deductItems</code></strong>: con <code>foldLeft</code> somma tutte le trattenute in un unico <code>Money</code>.</li>
+<li><strong><code>percentage</code></strong>: <code>grossAmount * (percentuale / 100.0)</code>; <strong><code>amount</code></strong> restituisce direttamente la cifra come <code>Money</code>.</li>
+<li><strong><code>import Type2Money._</code></strong>: porta in scope le conversioni verso <code>Money</code> usate nel codice (il dettaglio non è mostrato nelle slide).</li>
+</ul>
+<h3 id="il-programma-principale"><a class="header" href="#il-programma-principale">Il programma principale</a></h3>
+<pre><code class="language-scala">import payroll.{Employee, Money, Name, Type2Money}
+import payroll.pcdsl.PayrollParserCombinators
+import Type2Money._
+ 
+object PayRollBuilder {
+  def main(args: Array[String]) = {
+    val buck = Employee(Name("Buck", "Trends"), Money(80000))
+    val jane = Employee(Name("Jane", "Doe"), Money(90000))
+    val employees = Map(buck.name -&gt; buck, jane.name -&gt; jane)
+ 
+    val p = new PayrollParserCombinators(employees)
+ 
+    args.foreach { filename =&gt;
+      val src = scala.io.Source.fromFile(filename)
+      val lines = src.mkString
+      p.parseAll(p.paycheck, lines) match {
+        case p.Success((employee, paycheck), _) =&gt;
+          println(s"${employee.name.first} ${employee.name.last}: $paycheck")
+        case x =&gt; print(x.toString)
+      }
+      src.close()
+    }
+  }
+}
+</code></pre>
+<p>È il punto che mostra la natura <strong>esterna</strong> del DSL: i programmi del DSL sono <strong>file di testo</strong> (<code>test1.pr</code>, …) letti a runtime e passati a <code>parseAll</code>. Il pattern <code>p.Success((employee, paycheck), _)</code> <strong>destruttura direttamente la coppia</strong> restituita dal parser.</p>
+<h3 id="esempi-di-esecuzione"><a class="header" href="#esempi-di-esecuzione">Esempi di esecuzione</a></h3>
+<p><strong>Programmi corretti</strong></p>
+<pre><code>paycheck for employee "Jane Doe"
+is salary for 2 weeks minus deductions for {}
+</code></pre>
+<pre><code>paycheck for employee "Buck Trends"
+is salary for 2 weeks minus deductions for {
+    federal income tax is 25. percent of gross,
+    state income tax is 5. percent of gross,
+    insurance premiums are 500. in gross currency,
+    retirement fund contributions are 10. percent of gross
+}
+</code></pre>
+<p><strong>Programma errato</strong> (dipendente inesistente)</p>
+<pre><code>paycheck for employee "John Doe"
+is salary for 2 weeks minus deductions for {}
+</code></pre>
+<p><strong>Output</strong></p>
+<pre><code>$ scala PayRollBuilder test1.pr test2.pr test3.pr
+Jane Doe: Paycheck($3461.54,$3461.54,$0.00)
+Buck Trends: Paycheck($3076.92,$1346.15,$1730.77)
+payroll.pcdsl.UnknownEmployee: Name(John,Doe)
+  at payroll.pcdsl.PayrollParserCombinators$$anonfun$empl$4.apply(payroll-pc.scala:24)
+</code></pre>
+<p>Il terzo programma è <strong>sintatticamente corretto</strong> ma <strong>semanticamente errato</strong>: il parser lo riconosce, ma l’azione di <code>empl</code> non trova “John Doe” e lancia <code>UnknownEmployee</code>.</p>
+<p><strong>Verifica dei numeri</strong> (Buck Trends, 80000/anno, 2 settimane = 10 giorni)</p>
+<ul>
+<li>Lordo: 80000 / 260 × 10 ≈ <strong>3076.92</strong></li>
+<li>Trattenute: (25% + 5% + 10%) del lordo ≈ 1230.77, più 500 fissi = <strong>1730.77</strong></li>
+<li>Netto: 3076.92 − 1730.77 = <strong>1346.15</strong></li>
+</ul>
+<p>Jane Doe (90000/anno, 10 giorni, nessuna trattenuta): 90000 / 260 × 10 ≈ <strong>3461.54</strong> sia lordo che netto.</p>
 
                     </main>
 

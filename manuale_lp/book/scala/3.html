@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-105e4f8f.js";
+            window.path_to_searchindex_js = "../searchindex-8f180390.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-0d38ef1b.js"></script>
+        <script src="../toc-0b54af9e.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -179,8 +179,8 @@
                         <h1 id="types"><a class="header" href="#types">Types</a></h1>
 <p>I tipi base sono quelli della JVM, ma Scala li rende <strong>oggetti uniformi con operatori-metodi</strong>.</p>
 <h2 id="type-hierarchy"><a class="header" href="#type-hierarchy">Type Hierarchy</a></h2>
-<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"><span class="img-wrapper"><img src="./img/unified-types-diagram.webp" alt="Gerarchia dei tipi in scala"></span></label>
-La gerarchia dei tipi in scala è composta in questo modo</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./img/Hierarchy.svg" alt="Gerarchia dei tipi in scala"><span class="img-wrapper"><img src="./img/Hierarchy.svg" alt="Gerarchia dei tipi in scala"></span></label></p>
+<p>La gerarchia dei tipi in scala è composta in questo modo</p>
 <ul>
 <li>Any, la radice della gerarchia
 <ul>
@@ -199,6 +199,48 @@ La gerarchia dei tipi in scala è composta in questo modo</p>
 <li>Le conversioni che allargano sono automatiche</li>
 <li>Quelle che restringono vanno chieste esplicitamente con <code>.toInt</code>, <code>.toLong</code> …</li>
 </ul>
+<h2 id="tipi-definiti-dallutente"><a class="header" href="#tipi-definiti-dallutente">Tipi definiti dall’utente</a></h2>
+<p>Oltre ai tipi predefiniti possiamo definirne di nuovi con <code>class</code>, <code>trait</code>, <code>object</code> e <code>case class</code>.</p>
+<p>Nella gerarchia:</p>
+<ul>
+<li>ogni classe o trait che definiamo è sottotipo di <code>AnyRef</code>, a meno che la classe estenda <code>AnyVal</code>;</li>
+<li><code>Null</code> è sottotipo di ogni tipo riferimento, quindi anche dei nostri;</li>
+<li><code>Nothing</code> è sottotipo di tutti.</li>
+</ul>
+<h3 id="alias-di-tipo"><a class="header" href="#alias-di-tipo">Alias di tipo</a></h3>
+<p><code>type</code> dà un nuovo nome a un tipo esistente, senza crearne uno nuovo:</p>
+<pre><code class="language-scala">type Punto = (Int, Int)
+ 
+def distanza(a: Punto, b: Punto): Double =
+  math.hypot(a._1 - b._1, a._2 - b._2)
+</code></pre>
+<p><code>Punto</code> e <code>(Int, Int)</code> sono lo stesso tipo: si possono usare in modo intercambiabile.</p>
+<h3 id="tipi-parametrici"><a class="header" href="#tipi-parametrici">Tipi parametrici</a></h3>
+<p>Una classe o un trait può dipendere da un altro tipo:</p>
+<pre><code class="language-scala">class Scatola[T](val contenuto: T)
+val s = new Scatola[Int](3)
+</code></pre>
+<p><code>Option[T]</code>, <code>List[T]</code> e <code>Map[K, V]</code> sono tipi parametrici.</p>
+<h3 id="tipi-strutturali"><a class="header" href="#tipi-strutturali">Tipi strutturali</a></h3>
+<p>Un tipo normale è identificato dal <strong>nome</strong>. Un <strong>tipo strutturale</strong> è identificato invece dalla sua <strong>struttura</strong>, cioè dai membri che offre: qualunque oggetto con quei membri è compatibile, senza dover dichiarare alcun legame di ereditarietà.</p>
+<pre><code class="language-scala">import scala.language.reflectiveCalls
+ 
+type Chiudibile = { def close(): Unit }
+ 
+def chiudi(r: Chiudibile): Unit = r.close()
+</code></pre>
+<p><code>chiudi</code> accetta qualunque oggetto che abbia un metodo <code>close(): Unit</code>, anche se le classi non hanno nulla in comune:</p>
+<pre><code class="language-scala">class Connessione { def close(): Unit = println("connessione chiusa") }
+class File        { def close(): Unit = println("file chiuso") }
+ 
+chiudi(new Connessione)
+chiudi(new File)
+</code></pre>
+<p>Se l’oggetto non ha il membro richiesto, il codice non compila.</p>
+<p>Su JVM la chiamata di un membro tramite tipo strutturale usa la <strong>reflection</strong>, quindi è più lenta di una chiamata normale. Per questo il compilatore richiede <code>import scala.language.reflectiveCalls</code> (altrimenti emette un <em>feature warning</em>).</p>
+<blockquote>
+<p>Permettono di può trattare in modo uniforme codice che non possiamo modificare (librerie esterne, classi Java) senza scrivere adattatori.</p>
+</blockquote>
 <h2 id="option"><a class="header" href="#option">Option</a></h2>
 <p><code>Option[T]</code> ha due sottotipi: <code>Some(valore)</code> e <code>None</code>.</p>
 <pre><code class="language-scala">def divide(a: Int, b: Int): Option[Int] =
