@@ -3,4 +3,6 @@
 *.beam
 main
 
+*.class
+
 manuale_lp/book
